@@ -5,6 +5,7 @@ import {
 } from "../core/import-state";
 import type { HealthCache } from "../core/types";
 import { openImportSource } from "./health-source";
+import { createMacrotaskPause } from "../vendor/kit/macrotask-pause";
 
 export interface ImportControllerHost {
   writeCache(cache: HealthCache): Promise<void>;
@@ -42,6 +43,9 @@ export class ImportController {
   async start(file: File): Promise<void> {
     this.controller = new AbortController();
     const signal = this.controller.signal;
+    // Pause über einen MessageChannel statt `setTimeout`: ein Zeitgeber wird in einem verdeckten Fenster gedrosselt, und jede
+    // Runde des Imports würde dann zur Wartezeit (docs-mirror, Befund 2026-10-31). Ein Kanal je Lauf, `close()` im `finally`.
+    const macrotask = createMacrotaskPause();
     // Nur eine direkt gewählte .zip durchläuft eine Entpack-Phase — eine .xml geht
     // sofort ins Parsen (siehe Spec: "phase ist eine von drei: unzipping (nur bei .zip)").
     this.emit(started(file.name, file.name.endsWith(".zip") ? "unzipping" : "parsing"));
@@ -61,12 +65,7 @@ export class ImportController {
           },
           // Gibt den Renderer periodisch frei, damit Fortschritt sichtbar bleibt
           // und der Abbrechen-Button überhaupt Klicks verarbeiten kann.
-          // `window.setTimeout` (nicht `activeWindow`) — der Store-Scanner verlangt
-          // `window` für Timer-Funktionen. `window` ist im node-Testenvironment
-          // undefiniert; ein Test, der diesen Zweig erreicht (Fixture groß genug für
-          // > yieldEveryMs), braucht einen `window`-Alias aus einer vitest-Setup-Datei.
-          // Heute erreicht kein Test den Pfad, daher ist keine nötig.
-          yieldToUi: () => new Promise<void>((r) => { window.setTimeout(r, 0); }),
+          yieldToUi: () => macrotask.pause(),
         },
       );
 
@@ -87,6 +86,7 @@ export class ImportController {
       }
       this.emit(failed(this.current, e instanceof Error ? e.message : String(e)));
     } finally {
+      macrotask.close();
       this.controller = null;
     }
   }

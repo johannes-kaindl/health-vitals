@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.63.0, src/obsidian/daily-notes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.92.0, src/obsidian/daily-notes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { normalizePath } from "obsidian";
 import { callableMoment } from "./moment";
 
