@@ -98,7 +98,6 @@ const PANEL = `document.querySelector(".ah-dashboard .okit-hub-panel:not(.is-hid
 
 /** Dashboard öffnen und auf gerenderte Tabs warten. */
 async function dashboard(cdp: Cdp): Promise<boolean> {
-  await cdp.send("Page.bringToFront");
   await cdp.evaluate(`
     await app.commands.executeCommandById(${JSON.stringify(`${PLUGIN_ID}:open-dashboard`)});
     await new Promise((r) => setTimeout(r, 800));
