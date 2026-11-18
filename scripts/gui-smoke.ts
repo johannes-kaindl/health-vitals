@@ -37,18 +37,14 @@
  * Staging-Vault `health-vitals` aus dem getrackten Fixture (`docs/images/fixture`, synthetische
  * Daten), **nie** der Arbeitsvault:
  *
- * ```bash
- * npm run build
- * npm run smoke:gui -- --setup --port <port>    # Staging-Vault aus dem Fixture herstellen
- * #   Profil UD=/tmp/obs-test-health-vitals: aktuelle obsidian-*.asar hineinkopieren, Vault und
- * #   "language":"en" in $UD/obsidian.json eintragen, mit --user-data-dir="$UD" und
- * #   --remote-debugging-port=<port> starten (vorher: lsof -nP -iTCP:<port> -sTCP:LISTEN)
- * python3 ~/.claude/hooks/obsidian-cdp-lock.py acquire --label health-vitals \
- *   --intent "GUI-Smoke" --exclusive focus --port <port> --ttl 300
- * npm run smoke:gui -- --port <port>            # Vertrauensdialog und Restricted Mode erledigt der Treiber
- * npm run smoke:gui -- --port <port> --section phasen
- * python3 ~/.claude/hooks/obsidian-cdp-lock.py release
- * ```
+ * Lauf: `tools/obsidian-cdp/messlauf.sh` (Dach, README § Messlauf in einem Aufruf) startet die Zweitinstanz, hält den Lock (`--exclusive focus`, davor, mit `export`)
+ * und räumt auf; das Rezept steht nur dort. Für diesen Treiber: `REPO=health-vitals SETUP_MIT_PORT=1`.
+ *
+ * Weitere Läufe (als `SMOKE_ARGS`):
+ *   --section phasen
+ *
+ * Besonderheiten dieses Treibers (aus dem früheren Rezept übernommen):
+ *   Setup (`--setup`): Staging-Vault aus dem Fixture herstellen
  *
  * `--port` ist Pflicht (auch als `CDP_PORT` lesbar): ohne Angabe bricht der Treiber mit Exit 2
  * ab, statt auf die reguläre Instanz (9222) zu greifen. `--vault` hat den Default `health-vitals`.
