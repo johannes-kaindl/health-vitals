@@ -1,142 +1,88 @@
 # Health Vitals
 
-An Obsidian plugin that reads **Apple Health exports** and makes the data searchable
-and visualizable inside your vault.
+An Obsidian plugin that reads **Apple Health exports** and makes the data searchable and visualizable inside your vault.
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE)
-[![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE-DOCS)
-[![Release](https://img.shields.io/github/v/release/johannes-kaindl/health-vitals?label=release)](https://github.com/johannes-kaindl/health-vitals/releases)
-[![Obsidian](https://img.shields.io/badge/obsidian-1.8.7%2B%20·%20desktop%20only-purple)](https://obsidian.md)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/health-vitals?label=release)](https://github.com/johannes-kaindl/health-vitals/releases) [![Obsidian](https://img.shields.io/badge/obsidian-1.8.7%2B%20·%20desktop%20only-purple)](https://obsidian.md)
 
 > 🇬🇧 English · [🇩🇪 Deutsch](https://github.com/johannes-kaindl/health-vitals/blob/main/README.de.md)
 
-No HealthKit access — Obsidian runs in Electron, and HealthKit is a native iOS/macOS
-API. This plugin works with the export file you send yourself from the Health app.
+No HealthKit access — Obsidian runs in Electron, and HealthKit is a native iOS/macOS API. This plugin works with the export file you send yourself from the Health app.
 
 <p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/overview.png" width="820" alt="The Health Vitals dashboard in Obsidian: favourite tiles for steps, resting heart rate and sleep with sparklines, below them the Activity category expanded"></p>
 
 ## Features
 
-- Reads `Export.zip` or an unpacked `Export.xml` **as a stream** — several gigabytes
-  without filling up memory.
-- **A dashboard with three tabs:** Overview (one tile per metric with a sparkline,
-  favourites pinnable), Detail (time series with period presets and a value table),
-  Workouts.
+- Reads `Export.zip` or an unpacked `Export.xml` **as a stream** — several gigabytes without filling up memory.
+- **A dashboard with three tabs:** Overview (one tile per metric with a sparkline, favourites pinnable), Detail (time series with period presets and a value table), Workouts.
 - Aggregation that matches the kind of metric — sum, mean with min/max, or duration.
-- **Sleep is merged, not summed**, so nights recorded twice don't add up to impossible
-  values.
-- **Sleep stages as a stacked bar** — deep, core and REM per night, with the bar height
-  still being the time slept. Over longer periods a bar shows the average night rather
-  than the sum. Nights from before watchOS 9 carry no breakdown and stay neutrally
-  coloured, with a note when they dominate the period.
-- Copy the value table to the clipboard, or write it as `.md`/`.csv` into a vault
-  folder of your choice.
-- Charts are hand-drawn SVG without a charting library and use nothing but Obsidian's
-  own theme variables.
+- **Sleep is merged, not summed**, so nights recorded twice don't add up to impossible values.
+- **Sleep stages as a stacked bar** — deep, core and REM per night, with the bar height still being the time slept. Over longer periods a bar shows the average night rather than the sum. Nights from before watchOS 9 carry no breakdown and stay neutrally coloured, with a note when they dominate the period.
+- Copy the value table to the clipboard, or write it as `.md`/`.csv` into a vault folder of your choice.
+- Charts are hand-drawn SVG without a charting library and use nothing but Obsidian's own theme variables.
 - Bilingual interface (German/English), following Obsidian's UI language.
 - **No network calls** — everything stays on your machine.
 
 ## Why
 
-Apple's `Export.xml` easily reaches **several gigabytes** (2.6 GB with 5.7 million
-records in the test case). Ordinary XML parsers load all of it into memory and crash.
-This plugin parses **as a stream** (SAX-style, chunk by chunk) and stores nothing but
-compact daily aggregates — the cache built from 5.7 million records is ~2.7 MB.
+Apple's `Export.xml` easily reaches **several gigabytes** (2.6 GB with 5.7 million records in the test case). Ordinary XML parsers load all of it into memory and crash. This plugin parses **as a stream** (SAX-style, chunk by chunk) and stores nothing but compact daily aggregates — the cache built from 5.7 million records is ~2.7 MB.
 
 ## Requirements
 
 - **Obsidian 1.8.7** or newer.
-- **Desktop** — the plugin is `isDesktopOnly: true`; importing multi-gigabyte XML files
-  only makes sense there.
-- An **Apple Health export** (`Export.zip` or an unpacked `Export.xml`), created in the
-  Health app on an iPhone. So an iPhone is only needed to produce the export, not to
-  use the plugin.
+- **Desktop** — the plugin is `isDesktopOnly: true`; importing multi-gigabyte XML files only makes sense there.
+- An **Apple Health export** (`Export.zip` or an unpacked `Export.xml`), created in the Health app on an iPhone. So an iPhone is only needed to produce the export, not to use the plugin.
 
 ## Install
 
-**From the community store (recommended):** in Obsidian → *Settings* →
-*Community plugins* → *Browse* → search for **"Health Vitals"** → *Install* →
-*Enable*.
+**From the community store (recommended):** in Obsidian → *Settings* → *Community plugins* → *Browse* → search for **"Health Vitals"** → *Install* → *Enable*.
 
-**Manual install:** download `main.js`, `manifest.json` and `styles.css` of the latest
-release from the
-[releases page](https://github.com/johannes-kaindl/health-vitals/releases), put them
-into `<vault>/.obsidian/plugins/health-vitals/`, then enable the plugin under
-*Settings* → *Community plugins*.
+**Manual install:** download `main.js`, `manifest.json` and `styles.css` of the latest release from the [releases page](https://github.com/johannes-kaindl/health-vitals/releases), put them into `<vault>/.obsidian/plugins/health-vitals/`, then enable the plugin under *Settings* → *Community plugins*.
 
-**From source:** clone the repository, run `npm install && npm run build`, then copy
-`main.js`, `manifest.json` and `styles.css` into the same folder.
+**From source:** clone the repository, run `npm install && npm run build`, then copy `main.js`, `manifest.json` and `styles.css` into the same folder.
 
 ## Usage
 
-1. In the **Health app** (iPhone): Profile → *Export all health data* → move the
-   resulting `Export.zip` to your computer.
-2. In Obsidian: the **Health Vitals dashboard** ribbon icon (heart-pulse) (or the command palette →
-   **"Health Vitals: Open dashboard"**).
-3. Click **"Choose export"** in the dashboard and pick the `Export.zip` (or an unpacked
-   `Export.xml`) in the file dialog.
+1. In the **Health app** (iPhone): Profile → *Export all health data* → move the resulting `Export.zip` to your computer.
+2. In Obsidian: the **Health Vitals dashboard** ribbon icon (heart-pulse) (or the command palette → **"Health Vitals: Open dashboard"**).
+3. Click **"Choose export"** in the dashboard and pick the `Export.zip` (or an unpacked `Export.xml`) in the file dialog.
 
 <img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/import.png" width="820" alt="The dashboard before the first import: No data yet, a hint pointing to Profile then Export All Health Data in the Health app, and a Choose export button">
 
-A large export takes a few minutes. Progress, current phase and a cancel button stay
-visible in the dashboard while it runs; the overview opens by itself afterwards.
+A large export takes a few minutes. Progress, current phase and a cancel button stay visible in the dashboard while it runs; the overview opens by itself afterwards.
 
-The result is `health-cache.json` in the plugin directory: daily aggregates per metric
-plus a list of workouts.
+The result is `health-cache.json` in the plugin directory: daily aggregates per metric plus a list of workouts.
 
-The interface is bilingual (German/English) and follows Obsidian's UI language
-automatically — a German Obsidian shows German, anything else shows English. There is
-no separate setting for it.
+The interface is bilingual (German/English) and follows Obsidian's UI language automatically — a German Obsidian shows German, anything else shows English. There is no separate setting for it.
 
 ### Dashboard
 
-Command palette → **"Health Vitals: Open dashboard"** (or the ribbon icon). The
-dashboard loads `health-cache.json` **lazily** when opened, so vault startup stays
-untouched. Three tabs:
+Command palette → **"Health Vitals: Open dashboard"** (or the ribbon icon). The dashboard loads `health-cache.json` **lazily** when opened, so vault startup stays untouched. Three tabs:
 
-- **Overview** — one tile per metric with a headline figure and a sparkline. Metrics
-  can be pinned to the top as favourites with a star (this is remembered); the rest is
-  grouped by category and collapsible.
-- **Detail** — clicking a tile opens the time series: period presets 1M / 3M / 1Y /
-  All, with the matching figures below. Long periods are bucketed automatically (days →
-  weeks → months) to keep the chart readable. Below that, a value table with the
-  underlying rows can be expanded; its contents can be copied to the clipboard or
-  written as a Markdown or CSV file into a vault folder of your choice (see
-  "Privacy").
-- **Workouts** — workouts per month as bars, with a monthly summary (count, distance,
-  active energy burned) above them and the most recent sessions listed below by type,
-  date, duration, distance and active energy — distance shows "—" for workouts that
-  don't have one, such as strength training.
+- **Overview** — one tile per metric with a headline figure and a sparkline. Metrics can be pinned to the top as favourites with a star (this is remembered); the rest is grouped by category and collapsible.
+- **Detail** — clicking a tile opens the time series: period presets 1M / 3M / 1Y / All, with the matching figures below. Long periods are bucketed automatically (days → weeks → months) to keep the chart readable. Below that, a value table with the underlying rows can be expanded; its contents can be copied to the clipboard or written as a Markdown or CSV file into a vault folder of your choice (see "Privacy").
+- **Workouts** — workouts per month as bars, with a monthly summary (count, distance, active energy burned) above them and the most recent sessions listed below by type, date, duration, distance and active energy — distance shows "—" for workouts that don't have one, such as strength training.
 
 <img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/detail-chart.png" width="820" alt="Detail view of resting heart rate over three months: a line with a min/max band, labelled axes, dashed week starts, and average, minimum, maximum and last value below">
 
-The value table below the chart expands on demand, and can be copied or written into the
-vault as Markdown or CSV:
+The value table below the chart expands on demand, and can be copied or written into the vault as Markdown or CSV:
 
 <img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/values-export.png" width="820" alt="The expanded Values section: Copy and Save buttons, a Markdown/CSV switch, a folder field, and the first table rows with date, average, minimum and maximum">
 
 <img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/workouts.png" width="820" alt="The Workouts tab: one bar per month, a monthly summary of count, distance and active energy, and a list of recent sessions with type, date, duration, distance and active energy — a strength training session shows a dash for distance">
 
-Charts are hand-drawn SVG without a charting library and use nothing but Obsidian's
-theme variables — so they adapt to any theme (light/dark/community).
+Charts are hand-drawn SVG without a charting library and use nothing but Obsidian's theme variables — so they adapt to any theme (light/dark/community).
 
 ### Comparing two metrics
 
-In the Detail tab, *Compare with* adds a second metric to the chart — for example resting heart
-rate over your steps. The second series is a dashed line with square markers on its own axis
-at the right, because the units rarely match; the legend says which line belongs to which axis.
-A gap in the second series stays a gap.
+In the Detail tab, *Compare with* adds a second metric to the chart — for example resting heart rate over your steps. The second series is a dashed line with square markers on its own axis at the right, because the units rarely match; the legend says which line belongs to which axis. A gap in the second series stays a gap.
 
 ### Activity rings
 
-If your export carries activity summaries, the Overview starts with the three rings of the
-latest day — Move, Exercise, Stand — each with its goal, and the number of days in the last
-30 on which you closed all three. Value, goal and percentage are written out next to the ring.
+If your export carries activity summaries, the Overview starts with the three rings of the latest day — Move, Exercise, Stand — each with its goal, and the number of days in the last 30 on which you closed all three. Value, goal and percentage are written out next to the ring.
 
 ### Charts inside your notes
 
-A `health-vitals` code block puts a chart, the key figures or the value table of one metric
-next to the text that explains it:
+A `health-vitals` code block puts a chart, the key figures or the value table of one metric next to the text that explains it:
 
 ````
 ```health-vitals
@@ -152,36 +98,21 @@ range: 3M
 | `rollup` | `day`, `week`, `month` | follows the range |
 | `kind` | `chart`, `value`, `table` | `chart` |
 
-A mistake shows up as a readable line inside the block (no data imported yet, unknown metric,
-unknown range), not as a pop-up. After you import a new export, open notes update by themselves.
+A mistake shows up as a readable line inside the block (no data imported yet, unknown metric, unknown range), not as a pop-up. After you import a new export, open notes update by themselves.
 
 ### Values in your daily note
 
-The command **Write values to today's daily note** copies today's values into the
-properties of the daily note: `health_steps`, `health_sleep_h`, `health_resting_hr`,
-`health_hrv_ms`, `health_active_kcal` — so Bases and Dataview can combine them with the rest
-of your vault. It runs only when you start it, never after an import. It writes only these
-`health_*` properties and never overwrites one that is already there (a value you corrected
-by hand stays), it does not create the note, and it leaves the text of the note alone. The
-note's folder and name come from the core *Daily notes* plugin. The export has to contain
-today's date; an export that ends last week has nothing to write.
+The command **Write values to today's daily note** copies today's values into the properties of the daily note: `health_steps`, `health_sleep_h`, `health_resting_hr`, `health_hrv_ms`, `health_active_kcal` — so Bases and Dataview can combine them with the rest of your vault. It runs only when you start it, never after an import. It writes only these `health_*` properties and never overwrites one that is already there (a value you corrected by hand stays), it does not create the note, and it leaves the text of the note alone. The note's folder and name come from the core *Daily notes* plugin. The export has to contain today's date; an export that ends last week has nothing to write.
 
 ### Access outside the vault
 
-This plugin reads **one file outside your vault**: the health export you pick in the
-file dialog. That is necessary because an Apple Health export is several gigabytes and
-does not belong in a vault. That export file is only ever read — nothing about it is
-written, moved or sent anywhere. The data derived from it lands as
-`health-cache.json` in the plugin directory on your machine.
+This plugin reads **one file outside your vault**: the health export you pick in the file dialog. That is necessary because an Apple Health export is several gigabytes and does not belong in a vault. That export file is only ever read — nothing about it is written, moved or sent anywhere. The data derived from it lands as `health-cache.json` in the plugin directory on your machine.
 
-Separately, the Detail tab can write value tables **inside** the vault as files on
-request — that is not access outside the vault, but an ordinary write into a folder you
-chose. Details under "Privacy".
+Separately, the Detail tab can write value tables **inside** the vault as files on request — that is not access outside the vault, but an ordinary write into a folder you chose. Details under "Privacy".
 
 ## Configuration
 
-The settings tab (*Settings → Health Vitals*) has a Help row and the two export settings;
-the rest you set where it takes effect — in the dashboard:
+The settings tab (*Settings → Health Vitals*) has a Help row and the two export settings; the rest you set where it takes effect — in the dashboard:
 
 | Setting | Where | Meaning |
 |---|---|---|
@@ -190,16 +121,11 @@ the rest you set where it takes effect — in the dashboard:
 | Export folder | Settings tab, or Detail tab (folder field with autocomplete) | Target folder of the value table |
 | Export format | Settings tab, or Detail tab | `.md` or `.csv` |
 
-That is stored in `data.json` in the plugin folder — not in the cache, which the next
-import overwrites. The interface language is deliberately not a setting: it follows
-Obsidian.
+That is stored in `data.json` in the plugin folder — not in the cache, which the next import overwrites. The interface language is deliberately not a setting: it follows Obsidian.
 
 ### Changing the sleep-stage colours
 
-The chart takes its colours from your theme's own variables, so it already follows any
-theme you install. If you want different ones anyway — colour vision differences are
-individual, and no default fits everyone — a **CSS snippet** does it without a settings
-tab (*Settings → Appearance → CSS snippets*):
+The chart takes its colours from your theme's own variables, so it already follows any theme you install. If you want different ones anyway — colour vision differences are individual, and no default fits everyone — a **CSS snippet** does it without a settings tab (*Settings → Appearance → CSS snippets*):
 
 ```css
 /* Every stage takes one rule: `fill` colours the bar segment, `background-color` the
@@ -210,12 +136,7 @@ tab (*Settings → Appearance → CSS snippets*):
 .ah-stage-unspecified { fill: var(--text-muted);   background-color: var(--text-muted); }
 ```
 
-One thing worth knowing when you pick: the accent colours of a theme (`--color-*`) owe
-you no contrast against the background — they are made for lines and highlights. On a
-light theme several of them land near 2:1, where WCAG asks for 3:1 on meaningful areas.
-Mixing an accent with the text colour keeps the hue and buys the contrast, which is what
-the default for "core" does:
-`color-mix(in srgb, var(--color-cyan) 75%, var(--text-normal))`.
+One thing worth knowing when you pick: the accent colours of a theme (`--color-*`) owe you no contrast against the background — they are made for lines and highlights. On a light theme several of them land near 2:1, where WCAG asks for 3:1 on meaningful areas. Mixing an accent with the text colour keeps the hue and buys the contrast, which is what the default for "core" does: `color-mix(in srgb, var(--color-cyan) 75%, var(--text-normal))`.
 
 ## How it works
 
@@ -229,35 +150,23 @@ The presentation follows the kind of metric:
 | `measure` | Weight, heart rate | Mean with min/max | Line + band |
 | `duration` | Mindfulness | Sum of intervals | Bars |
 
-Weekly/monthly bucketing sums or averages accordingly (not sums) — a mean heart rate
-over a month stays a mean.
+Weekly/monthly bucketing sums or averages accordingly (not sums) — a mean heart rate over a month stays a mean.
 
-Durations are shown as hours and minutes (`7h 12m`), and as hours only beyond a day.
-The CSV export instead contains the raw values in minutes.
+Durations are shown as hours and minutes (`7h 12m`), and as hours only beyond a day. The CSV export instead contains the raw values in minutes.
 
 ### Sleep
 
-Sleep is not aggregated like the other metrics and appears as **two equally ranked
-values**: "asleep" (time actually slept) and "in bed".
+Sleep is not aggregated like the other metrics and appears as **two equally ranked values**: "asleep" (time actually slept) and "in bed".
 
-The reason lies in the data: Apple exports the same time several times over for the
-same night — time in bed encloses the sleep stages within it, and several devices
-(iPhone, watch, third-party apps) describe the same night in parallel. Added up, that
-yields impossible values. Overlapping intervals are therefore **merged rather than
-summed**: time recorded twice counts once.
+The reason lies in the data: Apple exports the same time several times over for the same night — time in bed encloses the sleep stages within it, and several devices (iPhone, watch, third-party apps) describe the same night in parallel. Added up, that yields impossible values. Overlapping intervals are therefore **merged rather than summed**: time recorded twice counts once.
 
-A night belongs to the day you **wake up** on. Sleep starting from 20:00 counts towards
-the following day — otherwise the night that ends in the morning and the one that
-begins in the evening would fall on the same calendar day.
+A night belongs to the day you **wake up** on. Sleep starting from 20:00 counts towards the following day — otherwise the night that ends in the morning and the one that begins in the evening would fall on the same calendar day.
 
-Picking "Sleep" in the Detail tab adds a stacked bar per night below the time series —
-deep, core and REM, with the bar height still being the time slept:
+Picking "Sleep" in the Detail tab adds a stacked bar per night below the time series — deep, core and REM, with the bar height still being the time slept:
 
 <img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/sleep-stages.png" width="820" alt="The Sleep stages section: one stacked bar per night over three months, split into deep, core and REM, with a legend and the average awake time below">
 
-Nights recorded before watchOS 9 carry no breakdown. They stay neutrally coloured, and
-once they make up more than half of the period, a note says so rather than leaving the
-grey to be guessed at:
+Nights recorded before watchOS 9 carry no breakdown. They stay neutrally coloured, and once they make up more than half of the period, a note says so rather than leaving the grey to be guessed at:
 
 <img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/sleep-stages-unspecified.png" width="820" alt="The same section over the full period: the older half of the nights is a single neutral grey block, the newer half is split into stages, and a note states that 54 percent of nights carry no breakdown">
 
@@ -265,24 +174,12 @@ grey to be guessed at:
 
 Health data is particularly sensitive. Therefore:
 
-- **Everything stays local.** The plugin sends nothing anywhere; there are no network
-  calls.
-- `health-cache.json` is **gitignored** — it never ends up in a repository by accident.
-  There is no `import/` folder anymore; the export is read straight from the file
-  dialog, without anything being copied into the plugin directory.
+- **Everything stays local.** The plugin sends nothing anywhere; there are no network calls.
+- `health-cache.json` is **gitignored** — it never ends up in a repository by accident. There is no `import/` folder anymore; the export is read straight from the file dialog, without anything being copied into the plugin directory.
 - `isDesktopOnly: true` — importing large XML files only makes sense on the desktop.
-- **The value export in the Detail tab writes into your vault, but only when you click
-  "Save".** There is an expandable value table there with the raw values of the current
-  metric and period; clicking "Save" puts them as a `.md` or `.csv` file into a vault
-  folder you chose (folder field with autocomplete over your existing folders). The file
-  name is composed of the metric name plus the first and last time key of the table. If
-  the file already exists, it is **never overwritten** — the plugin appends a running
-  number instead (` 2`, ` 3`, …) until it finds a free name. These export files then sit
-  in your vault like any other note: if your vault is synced or versioned, so are they.
+- **The value export in the Detail tab writes into your vault, but only when you click "Save".** There is an expandable value table there with the raw values of the current metric and period; clicking "Save" puts them as a `.md` or `.csv` file into a vault folder you chose (folder field with autocomplete over your existing folders). The file name is composed of the metric name plus the first and last time key of the table. If the file already exists, it is **never overwritten** — the plugin appends a running number instead (` 2`, ` 3`, …) until it finds a free name. These export files then sit in your vault like any other note: if your vault is synced or versioned, so are they.
 
-If you sync your vault, `health-cache.json` sits in the plugin folder under
-`.obsidian/` and comes along depending on your sync configuration — deliberately your
-decision.
+If you sync your vault, `health-cache.json` sits in the plugin folder under `.obsidian/` and comes along depending on your sync configuration — deliberately your decision.
 
 ## Development
 
@@ -295,14 +192,9 @@ npm run lint       # eslint (obsidianmd, type-checked)
 npm run deploy     # build + copy to $OBSIDIAN_PLUGIN_DIR
 ```
 
-The code is split into a **pure core layer** (`src/core/` — parser, aggregation, chart
-geometry, view models; no `obsidian` import, testable in Node) and an **Obsidian layer**
-(`src/obsidian/` — view, SVG rendering, file access). Conventions and architecture
-notes: `AGENTS.md`.
+The code is split into a **pure core layer** (`src/core/` — parser, aggregation, chart geometry, view models; no `obsidian` import, testable in Node) and an **Obsidian layer** (`src/obsidian/` — view, SVG rendering, file access). Conventions and architecture notes: `AGENTS.md`.
 
-**Note for contributors:** renderer-specific behaviour (SVG DOM, `ItemView`, web
-workers) is invisible to Node unit tests — changes to the Obsidian layer need a manual
-test in real Obsidian on top.
+**Note for contributors:** renderer-specific behaviour (SVG DOM, `ItemView`, web workers) is invisible to Node unit tests — changes to the Obsidian layer need a manual test in real Obsidian on top.
 
 ## Documentation
 

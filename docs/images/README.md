@@ -1,8 +1,6 @@
 # Aufnahme-Vertrag — README-Bilder
 
-Was welches Bild zeigen muss, damit `npm run shots` reproduzierbar dasselbe liefert.
-Der Bild-Standard (Klassen, Anzeigebreiten, Budgets) ist **nicht** hier, sondern zentral:
-`_docs/readme/readme-spec.json`, geprüft von `npm run shots:check`.
+Was welches Bild zeigen muss, damit `npm run shots` reproduzierbar dasselbe liefert. Der Bild-Standard (Klassen, Anzeigebreiten, Budgets) ist **nicht** hier, sondern zentral: `_docs/readme/readme-spec.json`, geprüft von `npm run shots:check`.
 
 ## Der Vertrag
 
@@ -16,45 +14,24 @@ Der Bild-Standard (Klassen, Anzeigebreiten, Budgets) ist **nicht** hier, sondern
 | `workouts.png` | feature | README § Usage → Dashboard | Tab **Workouts**: Balken je Monat, darunter die Liste der jüngsten Einheiten mit Typ, Datum und Dauer. |
 | `import.png` | feature | README § Usage, § Install | Der Zustand **vor** dem ersten Import: „No data yet", der Hinweis auf den Weg in der Health-App (Profile → Export All Health Data) und die Schaltfläche **Choose export**. Das ist der erste Bildschirm, den ein neuer Nutzer sieht — und die Antwort auf die Frage, wie Daten überhaupt hineinkommen. Der Zustand wird hergestellt, indem der Cache für die Dauer der Aufnahme beiseitegelegt und das Plugin neu geladen wird; danach zurück. |
 
-Sieben Motive: Der zweite Schlafphasen-Zustand (`sleep-stages-unspecified.png`) kam zur
-abgestimmten Liste dazu, weil er im selben Zustand nur einen Klick entfernt liegt — und
-weil er die einzige Stelle ist, an der sich belegen lässt, dass die Hinweiszeile den Daten
-folgt statt immer dazustehen.
+Sieben Motive: Der zweite Schlafphasen-Zustand (`sleep-stages-unspecified.png`) kam zur abgestimmten Liste dazu, weil er im selben Zustand nur einen Klick entfernt liegt — und weil er die einzige Stelle ist, an der sich belegen lässt, dass die Hinweiszeile den Daten folgt statt immer dazustehen.
 
-Alle Bilder entstehen in **englischer** Oberfläche (`README.md` ist die kanonische Fassung;
-`README.de.md` bettet dieselben Dateien ein).
+Alle Bilder entstehen in **englischer** Oberfläche (`README.md` ist die kanonische Fassung; `README.de.md` bettet dieselben Dateien ein).
 
 ## Was der Lauf voraussetzt
 
-- **Ein Aufnahme-Vault**, gebaut aus `docs/images/fixture/` — `npm run shots -- --setup`.
-  Ort: `$STAGING_VAULTS_DIR/health-vitals` (Pflicht-Umgebungsvariable, kein Default: ein
-  fest eingebauter Pfad wäre für jeden außer einer Person falsch, und
-  `scripts/check-no-abs-paths.mjs` verbietet ihn zu Recht).
-- **Ein laufendes Obsidian mit Debug-Port**, in dem dieser Vault geöffnet und einmalig als
-  vertrauenswürdig bestätigt ist.
-- **Kein Import.** Das Dashboard braucht `health-cache.json`; das Fixture legt ihn
-  synthetisch an (siehe unten). Ein echter Import ist für die Bilder weder nötig noch
-  zulässig.
+- **Ein Aufnahme-Vault**, gebaut aus `docs/images/fixture/` — `npm run shots -- --setup`. Ort: `$STAGING_VAULTS_DIR/health-vitals` (Pflicht-Umgebungsvariable, kein Default: ein fest eingebauter Pfad wäre für jeden außer einer Person falsch, und `scripts/check-no-abs-paths.mjs` verbietet ihn zu Recht).
+- **Ein laufendes Obsidian mit Debug-Port**, in dem dieser Vault geöffnet und einmalig als vertrauenswürdig bestätigt ist.
+- **Kein Import.** Das Dashboard braucht `health-cache.json`; das Fixture legt ihn synthetisch an (siehe unten). Ein echter Import ist für die Bilder weder nötig noch zulässig.
 
 ## Die Daten sind erfunden — und das ist die Bedingung, nicht eine Einschränkung
 
-`health-cache.json` enthält personenbezogene Gesundheitsdaten und ist in diesem Repo
-gitignored. Ein Bild geht mit dem Repo um die Welt; Gewicht, Ruhepuls und Schlafzeiten
-einer realen Person sind auch einzeln personenbezogen. Deshalb erzeugt
-`fixture/make-health-cache.mjs` den Cache **synthetisch**:
+`health-cache.json` enthält personenbezogene Gesundheitsdaten und ist in diesem Repo gitignored. Ein Bild geht mit dem Repo um die Welt; Gewicht, Ruhepuls und Schlafzeiten einer realen Person sind auch einzeln personenbezogen. Deshalb erzeugt `fixture/make-health-cache.mjs` den Cache **synthetisch**:
 
 - **Fester Seed** (mulberry32) statt `Math.random` — zwei Läufe ergeben dasselbe Bild.
-- **Festes Enddatum** (2026-06-30) statt „heute": Die Zeitraum-Umschalter rechnen relativ
-  zu `dateRange.to` aus dem Cache (`resolveRange`), nicht zum Kalender. Das Fixture altert
-  also nicht.
-- **Plausibel statt zufällig:** Schritte kennen Wochenenden, der Ruhepuls einen Trend über
-  die Jahre, das Gewicht Messlücken. Die Phasen summieren sich exakt auf die Schlafzeit,
-  und die Liegezeit umschließt sie — sonst zeigte das Chart Nächte, in denen mehr
-  geschlafen als gelegen wurde.
-- **Ein Bruch in der Mitte** (ab 2025-05-12 liefert das Gerät Phasen, davor nicht). Er ist
-  der Grund, warum `sleep-stages.png` und `sleep-stages-unspecified.png` beide möglich
-  sind: über den Gesamtzeitraum liegt der unaufgeschlüsselte Anteil über 50 % und löst die
-  Hinweiszeile aus, in den letzten drei Monaten bei 0 %.
+- **Festes Enddatum** (2026-06-30) statt „heute": Die Zeitraum-Umschalter rechnen relativ zu `dateRange.to` aus dem Cache (`resolveRange`), nicht zum Kalender. Das Fixture altert also nicht.
+- **Plausibel statt zufällig:** Schritte kennen Wochenenden, der Ruhepuls einen Trend über die Jahre, das Gewicht Messlücken. Die Phasen summieren sich exakt auf die Schlafzeit, und die Liegezeit umschließt sie — sonst zeigte das Chart Nächte, in denen mehr geschlafen als gelegen wurde.
+- **Ein Bruch in der Mitte** (ab 2025-05-12 liefert das Gerät Phasen, davor nicht). Er ist der Grund, warum `sleep-stages.png` und `sleep-stages-unspecified.png` beide möglich sind: über den Gesamtzeitraum liegt der unaufgeschlüsselte Anteil über 50 % und löst die Hinweiszeile aus, in den letzten drei Monaten bei 0 %.
 
 ## Reproduktionsrezept
 
@@ -73,28 +50,15 @@ npm run shots -- --list                             # diesen Vertrag als Liste
 npm run shots:check                                 # Bild-Standard prüfen
 ```
 
-Nach `--setup` muss Obsidian **neu starten**: Der Aufbau ersetzt Notizen, Layout und
-Plugin-Einstellungen, und ein laufendes Obsidian hält den alten Stand im Speicher und
-schreibt ihn zurück.
+Nach `--setup` muss Obsidian **neu starten**: Der Aufbau ersetzt Notizen, Layout und Plugin-Einstellungen, und ein laufendes Obsidian hält den alten Stand im Speicher und schreibt ihn zurück.
 
 ## Offen
 
-_(nichts — fehlt ein Bild, gehört es mit Begründung hierher, nicht stillschweigend
-gestrichen. `shots:check` meldet es dann bei jedem Lauf.)_
+_(nichts — fehlt ein Bild, gehört es mit Begründung hierher, nicht stillschweigend gestrichen. `shots:check` meldet es dann bei jedem Lauf.)_
 
 ## Was die Bebilderung nebenbei gefunden hat
 
-Ein Aufnahme-Lauf legt Zustände nebeneinander, die sonst niemand vergleicht — er ist
-dadurch auch ein Audit. Beide Punkte sind **Befunde am Prüfling**, nicht an der Aufnahme,
-und stehen hier, weil sie sonst im Chat verschwinden:
+Ein Aufnahme-Lauf legt Zustände nebeneinander, die sonst niemand vergleicht — er ist dadurch auch ein Audit. Beide Punkte sind **Befunde am Prüfling**, nicht an der Aufnahme, und stehen hier, weil sie sonst im Chat verschwinden:
 
-- **`--color-cyan` (Phase „Kern") verfehlt WCAG 1.4.11 in hellen Themes.** Der
-  Aufnahme-Vault ist der erste saubere Messplatz des Repos (Standard-Theme, keine
-  Snippets, kein Style-Settings-Plugin), und dort meldet
-  `npm run smoke:gui -- --vault apple-health --section farben` **2,29:1** gegen den weißen
-  Hintergrund; verlangt sind 3:1. In dunklen Belegungen ist alles erfüllt. Damit ist der
-  Verdacht aus `docs/SMOKE.md` zum Befund geworden — die Farbwahl gehört korrigiert.
-- **Favorit und Nicht-Favorit unterscheiden sich schwach.** Im Hero tragen die Favoriten
-  einen Stern in Umrissform, die übrigen einen durchgestrichenen. Nebeneinander gelegt
-  liest sich das eher wie „aktiv/deaktiviert" als wie „gemerkt/nicht gemerkt". Kein
-  Fehler, aber im Bild deutlicher sichtbar als im Betrieb.
+- **`--color-cyan` (Phase „Kern") verfehlt WCAG 1.4.11 in hellen Themes.** Der Aufnahme-Vault ist der erste saubere Messplatz des Repos (Standard-Theme, keine Snippets, kein Style-Settings-Plugin), und dort meldet `npm run smoke:gui -- --vault apple-health --section farben` **2,29:1** gegen den weißen Hintergrund; verlangt sind 3:1. In dunklen Belegungen ist alles erfüllt. Damit ist der Verdacht aus `docs/SMOKE.md` zum Befund geworden — die Farbwahl gehört korrigiert.
+- **Favorit und Nicht-Favorit unterscheiden sich schwach.** Im Hero tragen die Favoriten einen Stern in Umrissform, die übrigen einen durchgestrichenen. Nebeneinander gelegt liest sich das eher wie „aktiv/deaktiviert" als wie „gemerkt/nicht gemerkt". Kein Fehler, aber im Bild deutlicher sichtbar als im Betrieb.
