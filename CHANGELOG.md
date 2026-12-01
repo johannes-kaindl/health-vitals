@@ -1,8 +1,6 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html) (without a `v` prefix).
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (without a `v` prefix).
 
 ## [Unreleased]
 
@@ -11,6 +9,11 @@ All notable changes to this project are documented here. The format follows
 - Kit pin `code-kit` 0.31.0 → 0.34.0. Nothing visible changes for this plugin: the 0.31.1 to 0.34.0 releases add modules this plugin does not vendor (word diff, critic markup, folder scope, crop, chat history) and one change to `capabilities`, which it does not vendor either; the vendored modules differ only in their origin stamp.
 - The Markdown export of the detail table now writes through code-kit `markdown-table` (`renderMarkdownTable`); the output is identical (code-kit 0.31.1 shows equality on 9,724 strings and 20 head and row combinations).
 - Kit pins move to obsidian-kit 0.92.0 and code-kit 0.73.0. One visible effect: the file name of a value export no longer keeps control characters; a tab or a line break in a metric name becomes a space (code-kit `filename-template`, used by `sanitizeBase`). The import now yields to the event loop through the shared `createMacrotaskPause` instead of a window timer. Nothing else changes.
+- Kit pins move to obsidian-kit 0.115.0 and code-kit 0.96.0. The tab bar of the dashboard folds tabs that do not fit into a "More" button instead of wrapping (obsidian-kit `hub`). The export folder is created through the shared `ensureVaultFolder` (the vault knows the folder at once), the language through `initPluginLanguage`, the delayed save of the export folder through code-kit `debounced`; nothing else changes.
+
+### Fixed
+
+- Community store review: the chart axes no longer set fixed style properties from code (`no-static-styles-assignment`, reported as an error by the store scanner 0.5.0). Width and label positions now go through CSS custom properties; the charts render pixel for pixel the same (measured light and dark).
 
 ## [0.8.1] — 2026-10-18
 

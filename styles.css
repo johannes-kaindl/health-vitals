@@ -1,13 +1,9 @@
 /* Apple Health — Dashboard. Nur Theme-Variablen, Präfix ah-. */
 .ah-dashboard { padding: var(--size-4-2); }
 
-/* Hub-Tab-Leiste (obsidian-kit: buildHubInto, Tag 0.35.0). Die vier nummerierten
-   Zutaten gehoeren zusammen — jede einzeln ist wirkungslos, s. Modulkopf von
-   src/vendor/kit-obsidian/hub.ts. Das Kit injiziert bewusst kein CSS selbst; das hier
-   ist die Kopie von HUB_CSS laut Kit-Vertrag ("Consumer haengen sie in ihre styles.css"),
-   unveraendert bis auf den Dateikopf-Kommentar. Vorher stand hier ein Eigenbau
-   (.ah-tabbar/.ah-tab), der dasselbe Umbruch-Rezept nachgebaut hatte — abgeloest, weil
-   jetzt das Kit-Modul selbst die Tab-Leiste baut (data-tab="…", nicht mehr .ah-tab). */
+/* Kit: hub (obsidian-kit 0.115.0, HUB_CSS wortgleich aus src/vendor/kit-obsidian/hub.ts; das Kit injiziert kein CSS selbst). */
+/* Hub-Tab-Leiste (obsidian-kit: buildHubInto). Die vier nummerierten Zutaten gehören
+   zusammen — jede einzeln ist wirkungslos, s. Modulkopf von src/obsidian/hub.ts. */
 .okit-hub-root { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
 .okit-hub-tabs {
   display: flex;
@@ -16,6 +12,9 @@
   flex: 0 0 auto;
   border-bottom: 1px solid var(--background-modifier-border);
 }
+/* box-shadow: none nimmt dem nativen <button> nur seinen Ruhe-Schatten. Obsidians
+   Fokusring bleibt: button:focus-visible { box-shadow: 0 0 0 3px … } hat mit (0,1,1) die
+   höhere Spezifität als .okit-hub-tab (0,1,0) — geprüft in Obsidians app.css. */
 .okit-hub-tab {
   display: flex;
   flex: 1 1 auto;                  /* (2) Basis = Inhaltsbreite, sonst bricht nichts um */
@@ -40,6 +39,41 @@
 .okit-hub-tab-icon { display: inline-flex; flex: 0 0 auto; }
 .okit-hub-tab:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
 .okit-hub-tab.is-active { color: var(--text-normal); border-bottom-color: var(--interactive-accent); }
+/* Menü-Modus (Option overflow "menu", seit 0.107.0): die Leiste bleibt einzeilig, was nicht passt, liegt hinter dem Knopf.
+   Die Tabs behalten Flex-Basis auto und dürfen nur schrumpfen, wenn ein einzelner Tab breiter ist als die Zeile (dann kürzt das Label-Span). is-measuring
+   zwingt die natürliche Breite, mit der das Skript misst; is-overflow nimmt einen Tab aus der Zeile, er bleibt über das Menü erreichbar. */
+.okit-hub-bar {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.okit-hub-bar > .okit-hub-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  gap: 0;
+  border-bottom: none;
+}
+.okit-hub-bar > .okit-hub-tabs.is-measuring .okit-hub-tab { flex: 0 0 auto; }
+.okit-hub-tab.is-overflow { display: none; }
+button.okit-hub-more {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--size-4-10) + var(--size-4-1));
+  padding: var(--size-2-3) var(--size-4-2);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+button.okit-hub-more:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+button.okit-hub-more.is-hidden { display: none; }
 .okit-hub-content { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
 .okit-hub-panel { height: 100%; overflow: auto; }
 .okit-hub-panel.is-hidden { display: none; }
@@ -178,14 +212,15 @@
      Kommentar zeigt, der die Warnung erklärt, wäre kaum zu diagnostizieren. */
   gap: 0 var(--size-4-2);
 }
-/* Breite wird pro Render in chart-render.ts inline gesetzt (an die längste
-   Beschriftung angepasst, siehe Kommentar dort); dies ist nur der Fallback,
-   solange kein Tick vorliegt. */
-.ah-axis-y { position: relative; min-width: 1ch; }
+/* Breite kommt pro Render aus chart-render.ts als `--ah-axis-width` (an die längste
+   Beschriftung angepasst, siehe Kommentar dort); ohne Wert gilt `auto` mit dem
+   Mindestmaß als Fallback, solange kein Tick vorliegt. Die Lage jeder Beschriftung
+   kommt ebenso als `--ah-tick-top` bzw. `--ah-tick-left`. */
+.ah-axis-y { position: relative; min-width: 1ch; width: var(--ah-axis-width, auto); }
 .ah-axis-x { position: relative; height: 1.6em; }
 /* Vergleich: dritte Spalte für die rechte Achse der zweiten Serie. */
 .ah-chart-frame-dual { grid-template-columns: auto 1fr auto; }
-.ah-axis-y2 { position: relative; min-width: 1ch; }
+.ah-axis-y2 { position: relative; min-width: 1ch; width: var(--ah-axis-width, auto); }
 .ah-axis-y2 .ah-axis-label { left: 0; transform: translateY(-50%); }
 /* Zweite Serie: Strichmuster plus Marken, nicht nur eine andere Farbe. */
 .ah-chart-line2 {
@@ -203,7 +238,8 @@
   white-space: nowrap;
 }
 .ah-axis-y .ah-axis-label { right: 0; transform: translateY(-50%); }
-.ah-axis-x .ah-axis-label { transform: translateX(-50%); }
+.ah-axis-y .ah-axis-label, .ah-axis-y2 .ah-axis-label { top: var(--ah-tick-top, auto); }
+.ah-axis-x .ah-axis-label { left: var(--ah-tick-left, auto); transform: translateX(-50%); }
 /* Gestrichelt statt nur blasser: Die Wochenmarkierung trägt eigene Bedeutung, das
    Gitter ist bloße Lesehilfe. Der erste Entwurf gab ihr dieselbe Farbe wie dem Gitter
    und dazu halbe Deckkraft — im Smoke-Test war sie dadurch nicht auffindbar, obwohl

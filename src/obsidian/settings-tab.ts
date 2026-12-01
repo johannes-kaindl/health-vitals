@@ -3,6 +3,7 @@
 import { PluginSettingTab, type App, type Plugin, type SettingDefinitionItem } from "obsidian";
 import { githubHelpUrls, helpSettingDefinition, HELP_SETTING_TEXTS_DE, HELP_SETTING_TEXTS_EN } from "../vendor/kit-obsidian/help-setting";
 import { renderSettingDefinitions } from "../vendor/kit-obsidian/settings_walker";
+import { debounced } from "../vendor/kit/debounce";
 import { exportFormatLabel, getLang, t } from "../i18n/strings";
 import type { DashboardHost } from "./dashboard-view";
 
@@ -19,8 +20,7 @@ const FOLDER_SAVE_DELAY_MS = 400;
 
 export class HealthVitalsSettingTab extends PluginSettingTab {
   private cleanup: () => void = () => {};
-  private pendingFolder: string | null = null;
-  private folderTimer: number | null = null;
+  private readonly folderSave = debounced((v: string) => { this.host.setExportFolder(v); }, FOLDER_SAVE_DELAY_MS, window);
 
   constructor(app: App, plugin: Plugin, private readonly host: SettingsHost) {
     super(app, plugin);
@@ -59,17 +59,11 @@ export class HealthVitalsSettingTab extends PluginSettingTab {
       return;
     }
     if (key !== "exportFolder" || typeof value !== "string") return;
-    this.pendingFolder = value;
-    if (this.folderTimer !== null) window.clearTimeout(this.folderTimer);
-    this.folderTimer = window.setTimeout(() => { this.flushFolder(); }, FOLDER_SAVE_DELAY_MS);
+    this.folderSave.schedule(value);
   }
 
   private flushFolder(): void {
-    if (this.folderTimer !== null) { window.clearTimeout(this.folderTimer); this.folderTimer = null; }
-    if (this.pendingFolder === null) return;
-    const v = this.pendingFolder;
-    this.pendingFolder = null;
-    this.host.setExportFolder(v);
+    this.folderSave.flush();
   }
 
   // ── Imperativer Fallback (Obsidian < 1.13) ───────────────────────────────

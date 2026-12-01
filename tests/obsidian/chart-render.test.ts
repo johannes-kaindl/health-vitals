@@ -30,7 +30,10 @@ function fakeEl(): any {
       const c = fakeEl(); c.cls = (o && o.cls) || ""; c.text = (o && o.text) || "";
       el.children.push(c); return c;
     },
-    setCssStyles(styles: Record<string, string>) { Object.assign(el.style, styles); },
+    // Nur `setCssProps`: der Store-Lint 0.5.0 meldet `setCssStyles` mit festen Eigenschaften als Fehler
+    // (`no-static-styles-assignment`); fehlt die Methode im Fake, wirft ein Rückfall im Test.
+    props: {} as Record<string, string>,
+    setCssProps(props: Record<string, string>) { Object.assign(el.props, props); },
     setText(v: string) { el.text = v; },
   };
   return el;
@@ -125,7 +128,16 @@ describe("renderChart mit Achsen", () => {
     const el = fakeEl();
     renderChart(el, geom, { axis: wideAxis });
     const yCol = findByCls(el, "ah-axis-y");
-    expect(yCol.style.width).toBe("7ch");
+    expect(yCol.props["--ah-axis-width"]).toBe("7ch");
+  });
+
+  it("mit axis: jede Beschriftung trägt ihre Lage als Custom Property, die styles.css liest", () => {
+    const el = fakeEl();
+    renderChart(el, geom, { axis });
+    const yLabels = collectByCls(findByCls(el, "ah-axis-y"), "ah-axis-label");
+    expect(yLabels.map((l: any) => l.props["--ah-tick-top"])).toEqual(["90%", "50%", "10%"]);
+    const xLabels = collectByCls(findByCls(el, "ah-axis-x"), "ah-axis-label");
+    expect(xLabels.map((l: any) => l.props["--ah-tick-left"])).toEqual(["10%"]);
   });
 
   it("mit axis: Wochenlinien werden als eigene SVG-Linien gezeichnet", () => {

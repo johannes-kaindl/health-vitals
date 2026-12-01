@@ -99,7 +99,7 @@ das Gemessene dem Prüfling zurechenbar ist** — sonst misst er die Werkbank.
 
 ## Durchläufe
 
-### 2026-08-18 — Erstlauf, Obsidian 1.13.7, Vault 10_Pallas, Plugin 0.5.1
+### 2026-08-18 — Erstlauf, Obsidian 1.13.7, Arbeits-Vault, Plugin 0.5.1
 
 **17/17 grün.** Die Farbpunkte wurden übersprungen — der Vault ist kein tauglicher
 Messplatz (ein aktives CSS-Snippet + Style-Settings-Plugin). Als Hinweis gemessen:

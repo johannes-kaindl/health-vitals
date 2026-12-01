@@ -31,7 +31,7 @@ function fakeEl(): any {
     classes: new Set<string>(),
     addClass(c: string) { el.classes.add(c); },
     removeClass(c: string) { el.classes.delete(c); },
-    setCssStyles(_styles: Record<string, string>) {},
+    setCssProps(_props: Record<string, string>) {},
   };
   return el;
 }
@@ -218,7 +218,10 @@ describe("renderDetail — Speichern (Export ins Vault, I-4)", () => {
     const exists = vi.fn().mockResolvedValue(false); // Ordner "existiert" schon, kein mkdir; Zielpfad ist frei
     const mkdir = vi.fn().mockResolvedValue(undefined);
     const view = fakeView();
-    view.app = { vault: { adapter: { exists, mkdir, write } } };
+    // `stat`, `list`, `createFolder`, `configDir`: für `ensureVaultFolder` (obsidian-kit 0.115.0), Ordner gelten danach als Ordner.
+    const stat = vi.fn().mockResolvedValue({ type: "folder" });
+    const list = vi.fn().mockResolvedValue({ files: [], folders: [] });
+    view.app = { vault: { configDir: "cfg", createFolder: mkdir, adapter: { exists, mkdir, write, stat, list } } };
     view.host.getExportFolder = () => folder;
     view.host.getExportFormat = () => format;
     return { view, write, exists, mkdir };

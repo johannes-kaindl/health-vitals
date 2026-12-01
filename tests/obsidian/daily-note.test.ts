@@ -14,7 +14,7 @@ function makeApp(opts: { options?: any; notePath?: string; fm?: Record<string, u
   const fm = opts.fm ?? {};
   return {
     internalPlugins: { getPluginById: () => (opts.options === undefined ? null : { instance: { options: opts.options } }) },
-    vault: { getAbstractFileByPath: (p: string) => (p === file.path ? file : null) },
+    vault: { getFileByPath: (p: string) => (p === file.path ? file : null) },
     fileManager: { processFrontMatter: async (_f: any, cb: (m: any) => void) => { cb(fm); } },
     fm,
   };

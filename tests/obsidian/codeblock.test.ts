@@ -11,7 +11,7 @@ function fakeEl(): any {
     createEl(tag: string, o?: any) { const c = fakeEl(); c.tag = tag; c.cls = o?.cls ?? ""; c.text = o?.text ?? ""; el.children.push(c); return c; },
     createSpan(o?: any) { const c = fakeEl(); c.cls = o?.cls ?? ""; c.text = o?.text ?? ""; el.children.push(c); return c; },
     createSvg(tag: string, o?: any) { const c = fakeEl(); c.tag = tag; c.cls = o?.cls ?? ""; el.children.push(c); return c; },
-    setCssStyles() {}, addEventListener() {}, setAttribute() {},
+    setCssProps() {}, addEventListener() {}, setAttribute() {},
   };
   return el;
 }

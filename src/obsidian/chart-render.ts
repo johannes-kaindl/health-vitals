@@ -47,11 +47,13 @@ export function renderChart(
     // in styles.css — die schneidet dann bei jedem längeren Wert wieder ab
     // (siehe I-2). Stattdessen hier je Render an die tatsächlich längste
     // Beschriftung angepasst, funktioniert also für beliebig viele Stellen.
+    // Als Custom Property, die styles.css liest (`.ah-axis-y`, Lagen der Labels ebenso):
+    // der Store-Lint 0.5.0 meldet `setCssStyles` mit festen Eigenschaften als Fehler.
     const maxLen = axis.y.reduce((m, tick) => Math.max(m, tick.label.length), 0);
-    if (maxLen > 0) yCol.setCssStyles({ width: `${maxLen}ch` });
+    if (maxLen > 0) yCol.setCssProps({ "--ah-axis-width": `${maxLen}ch` });
     for (const tick of axis.y) {
       const label = yCol.createSpan({ cls: "ah-axis-label", text: tick.label });
-      label.setCssStyles({ top: `${tick.topPct}%` });
+      label.setCssProps({ "--ah-tick-top": `${tick.topPct}%` });
     }
   }
 
@@ -106,10 +108,10 @@ export function renderChart(
     }
     const y2 = host.createDiv({ cls: "ah-axis-y2" });
     const maxLen = overlay.axisY.reduce((m, tick) => Math.max(m, tick.label.length), 0);
-    if (maxLen > 0) y2.setCssStyles({ width: `${maxLen}ch` });
+    if (maxLen > 0) y2.setCssProps({ "--ah-axis-width": `${maxLen}ch` });
     for (const tick of overlay.axisY) {
       const label = y2.createSpan({ cls: "ah-axis-label", text: tick.label });
-      label.setCssStyles({ top: `${tick.topPct}%` });
+      label.setCssProps({ "--ah-tick-top": `${tick.topPct}%` });
     }
   }
 
@@ -118,7 +120,7 @@ export function renderChart(
     const xRow = host.createDiv({ cls: "ah-axis-x" });
     for (const tick of axis.x) {
       const label = xRow.createSpan({ cls: "ah-axis-label", text: tick.label });
-      label.setCssStyles({ left: `${tick.leftPct}%` });
+      label.setCssProps({ "--ah-tick-left": `${tick.leftPct}%` });
     }
     if (overlay) host.createDiv({ cls: "ah-axis-corner" });
   }
@@ -136,10 +138,10 @@ export function renderStackChart(parent: HTMLElement, vm: SleepStagesVM): void {
 
   const yCol = host.createDiv({ cls: "ah-axis-y" });
   const maxLen = vm.axis.y.reduce((m, tick) => Math.max(m, tick.label.length), 0);
-  if (maxLen > 0) yCol.setCssStyles({ width: `${maxLen}ch` });
+  if (maxLen > 0) yCol.setCssProps({ "--ah-axis-width": `${maxLen}ch` });
   for (const tick of vm.axis.y) {
     const label = yCol.createSpan({ cls: "ah-axis-label", text: tick.label });
-    label.setCssStyles({ top: `${tick.topPct}%` });
+    label.setCssProps({ "--ah-tick-top": `${tick.topPct}%` });
   }
 
   const svgHost = host.createDiv({ cls: "ah-chart-box" });
@@ -181,7 +183,7 @@ export function renderStackChart(parent: HTMLElement, vm: SleepStagesVM): void {
   const xRow = host.createDiv({ cls: "ah-axis-x" });
   for (const tick of vm.axis.x) {
     const label = xRow.createSpan({ cls: "ah-axis-label", text: tick.label });
-    label.setCssStyles({ left: `${tick.leftPct}%` });
+    label.setCssProps({ "--ah-tick-left": `${tick.leftPct}%` });
   }
 
   const legend = parent.createDiv({ cls: "ah-legend" });

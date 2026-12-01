@@ -3,13 +3,20 @@ import { writeExport } from "../../src/obsidian/export-writer";
 function fakeApp(existing: string[] = []) {
   const written: Array<[string, string]> = [];
   const dirs: string[] = [];
+  const known = new Set(existing);
   const app: any = {
     vault: {
+      configDir: "cfg",
       adapter: {
-        exists: (p: string) => Promise.resolve(existing.includes(p)),
-        mkdir: (p: string) => { dirs.push(p); return Promise.resolve(); },
+        exists: (p: string) => Promise.resolve(known.has(p)),
+        mkdir: (p: string) => { dirs.push(p); known.add(p); return Promise.resolve(); },
         write: (p: string, c: string) => { written.push([p, c]); return Promise.resolve(); },
+        // Für `ensureVaultFolder` (obsidian-kit 0.115.0): Ordner ohne Punkt im letzten Teil, Dateien mit.
+        stat: (p: string) => Promise.resolve(known.has(p) ? { type: /\.[^/]+$/.test(p) ? "file" : "folder" } : null),
+        list: () => Promise.resolve({ files: [], folders: [] }),
       },
+      // Vault-Ebene: `createFolder` legt genau einen Ordner an, der Index kennt ihn danach.
+      createFolder: (p: string) => { dirs.push(p); known.add(p); return Promise.resolve(); },
     },
   };
   return { app, written, dirs };
@@ -33,7 +40,7 @@ describe("writeExport", () => {
   it("fehlender Ordner wird angelegt", async () => {
     const { app, dirs } = fakeApp();
     await writeExport(app, "30_Health/Exporte", "A", "csv", "x");
-    expect(dirs).toEqual(["30_Health/Exporte"]);
+    expect(dirs).toEqual(["30_Health", "30_Health/Exporte"]);
   });
 
   it("vorhandener Ordner wird nicht erneut angelegt", async () => {

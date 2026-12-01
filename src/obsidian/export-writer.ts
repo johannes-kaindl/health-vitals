@@ -1,6 +1,7 @@
 import type { App } from "obsidian";
 import { sanitizeBase } from "../core/export-path";
 import { joinVaultPath, normalizeVaultDir } from "../vendor/kit/vault-path";
+import { ensureVaultFolder } from "../vendor/kit-obsidian/vault-folder";
 
 /**
  * Schreibt den Export ins Vault und gibt den tatsächlich benutzten Pfad zurück.
@@ -17,8 +18,10 @@ export async function writeExport(
   const adapter = app.vault.adapter;
   // `dir` wird gleich fuer exists/mkdir gebraucht; joinVaultPath normalisiert daneben
   // selbst — die frueher hier inline getragene Rechnung steht jetzt einmal im Kit-Modul.
-  const dir = normalizeVaultDir(folder);
-  if (dir && !(await adapter.exists(dir))) await adapter.mkdir(dir);
+  // Ordner samt Eltern über den Kit-Baustein (Vault-Ebene: der Index kennt ihn sofort; Schreibung, die auf der Platte steht).
+  const made = await ensureVaultFolder(app, normalizeVaultDir(folder));
+  if (!made.ok) throw new Error(made.message);
+  const dir = made.path;
 
   const safe = sanitizeBase(baseName);
   let path = joinVaultPath(dir, `${safe}.${ext}`);

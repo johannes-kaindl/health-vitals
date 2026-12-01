@@ -1,17 +1,98 @@
 {
   "sources": {
-    "obsidian-kit": { "ref": "0.92.0" },
-    "code-kit": { "ref": "0.73.0" }
+    "obsidian-kit": {
+      "ref": "0.115.0"
+    },
+    "code-kit": {
+      "ref": "0.96.0"
+    }
   },
   "targets": [
-    { "dir": "src/vendor/kit", "source": "obsidian-kit", "from": "src/pure", "modules": ["vault-path"] },
-    { "dir": "src/vendor/kit", "source": "code-kit", "from": "src/ts/pure", "modules": ["block-lines", "cooperative-yield", "filename-template", "i18n", "local-stamp", "markdown-table", "merge-missing", "num", "run-state", "settings_schema"] },
-    { "dir": "src/vendor/kit", "source": "code-kit", "from": "src/ts/web", "modules": ["clipboard", "macrotask-pause"] },
     {
-      "dir": "src/vendor/kit-obsidian", "source": "obsidian-kit", "from": "src/obsidian",
-      "modules": ["clipboard", "collapsible", "daily-notes", "folder-suggest", "help-setting", "hub", "moment", "settings_walker", "setting-body-host"],
-      "rewrite": [["../pure/", "../kit/"], ["../vendor/code-kit/pure/", "../kit/"], ["../vendor/code-kit/web/", "../kit/"]]
+      "dir": "src/vendor/kit",
+      "source": "obsidian-kit",
+      "from": "src/pure",
+      "modules": [
+        "vault-path"
+      ],
+      "rewrite": [
+        [
+          "../vendor/code-kit/pure/",
+          "./"
+        ]
+      ]
     },
-    { "dir": "tests/vendor/kit", "source": "obsidian-kit", "from": "src/testing", "modules": ["obsidian-mock", "window-timers"] }
+    {
+      "dir": "src/vendor/kit",
+      "source": "code-kit",
+      "from": "src/ts/pure",
+      "modules": [
+        "block-lines",
+        "cooperative-yield",
+        "filename-template",
+        "i18n",
+        "local-stamp",
+        "markdown-table",
+        "merge-missing",
+        "num",
+        "run-state",
+        "settings_schema",
+        "debounce",
+        "is-record",
+        "ensure-dir",
+        "error-message",
+        "fold-case"
+      ]
+    },
+    {
+      "dir": "src/vendor/kit",
+      "source": "code-kit",
+      "from": "src/ts/web",
+      "modules": [
+        "clipboard",
+        "macrotask-pause"
+      ]
+    },
+    {
+      "dir": "src/vendor/kit-obsidian",
+      "source": "obsidian-kit",
+      "from": "src/obsidian",
+      "modules": [
+        "clipboard",
+        "collapsible",
+        "daily-notes",
+        "folder-suggest",
+        "help-setting",
+        "hub",
+        "moment",
+        "settings_walker",
+        "setting-body-host",
+        "plugin-language",
+        "vault-folder"
+      ],
+      "rewrite": [
+        [
+          "../pure/",
+          "../kit/"
+        ],
+        [
+          "../vendor/code-kit/pure/",
+          "../kit/"
+        ],
+        [
+          "../vendor/code-kit/web/",
+          "../kit/"
+        ]
+      ]
+    },
+    {
+      "dir": "tests/vendor/kit",
+      "source": "obsidian-kit",
+      "from": "src/testing",
+      "modules": [
+        "obsidian-mock",
+        "window-timers"
+      ]
+    }
   ]
 }

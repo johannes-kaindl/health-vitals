@@ -1,11 +1,11 @@
-import { Plugin, WorkspaceLeaf, Notice, normalizePath, getLanguage } from "obsidian";
+import { Plugin, WorkspaceLeaf, Notice, normalizePath } from "obsidian";
 import type { HealthCache } from "./core/types";
 import { METRIC_SLEEP_ASLEEP } from "./core/sleep-session";
 import type { ImportState } from "./core/import-state";
 import { ImportController } from "./obsidian/import-controller";
 import { pickHealthExport } from "./obsidian/file-picker";
 import { DashboardView, VIEW_TYPE_DASHBOARD, type DashboardHost, type ExportFormat } from "./obsidian/dashboard-view";
-import { pickLang, setLang } from "./vendor/kit/i18n";
+import { initPluginLanguage } from "./vendor/kit-obsidian/plugin-language";
 import { validateSettings, oneOf, check, arrayThen, isPlainObject } from "./vendor/kit/settings_schema";
 import { registerHealthBlock, type CacheRead } from "./obsidian/codeblock";
 import { writeDailyValues } from "./obsidian/daily-note";
@@ -49,7 +49,7 @@ export default class AppleHealthPlugin extends Plugin implements DashboardHost {
   async onload(): Promise<void> {
     await this.loadPluginData();
 
-    setLang(pickLang(safeGetLanguage()));
+    initPluginLanguage();
     registerI18n();
 
     this.registerView(VIEW_TYPE_DASHBOARD, (leaf) => new DashboardView(leaf, this));
@@ -208,8 +208,4 @@ export default class AppleHealthPlugin extends Plugin implements DashboardHost {
     }
     await workspace.revealLeaf(leaf);
   }
-}
-
-function safeGetLanguage(): string | null {
-  try { return getLanguage(); } catch { return null; }
 }

@@ -1,4 +1,4 @@
-import { TFile, type App } from "obsidian";
+import type { App } from "obsidian";
 import { dailyValues } from "../core/daily-values";
 import type { HealthCache } from "../core/types";
 import { mergeMissing } from "../vendor/kit/merge-missing";
@@ -21,8 +21,8 @@ export async function writeDailyValues(app: App, cache: HealthCache, now: Date):
   const values = dailyValues(cache, day);
   if (Object.keys(values).length === 0) return { status: "no-values", day };
   const path = dailyNotePath(readDailyNotesConfig(app) ?? DAILY_NOTES_DEFAULTS, now);
-  const file = app.vault.getAbstractFileByPath(path);
-  if (!(file instanceof TFile)) return { status: "no-note", path };
+  const file = app.vault.getFileByPath(path);
+  if (file === null) return { status: "no-note", path };
   let keys: string[] = [];
   await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
     keys = mergeMissing(fm, values);
