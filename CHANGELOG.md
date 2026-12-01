@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-01
+
 ### Changed
 
 - Kit pin `code-kit` 0.31.0 → 0.34.0. Nothing visible changes for this plugin: the 0.31.1 to 0.34.0 releases add modules this plugin does not vendor (word diff, critic markup, folder scope, crop, chat history) and one change to `capabilities`, which it does not vendor either; the vendored modules differ only in their origin stamp.
