@@ -48,7 +48,7 @@ describe("DashboardView", () => {
   it("getViewType/getDisplayText gesetzt", () => {
     const v = new DashboardView(fakeLeaf(), host(emptyCache));
     expect(v.getViewType()).toBe(VIEW_TYPE_DASHBOARD);
-    expect(v.getDisplayText().length).toBeGreaterThan(0);
+    expect(v.getDisplayText()).toBe("Dashboard");
   });
 
   it("onOpen ohne Cache rendert Import-Screen-CTA (fordert den Export nicht von selbst an)", async () => {

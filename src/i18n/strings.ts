@@ -9,7 +9,7 @@ export function exportFormatLabel(id: "md" | "csv"): string {
 export const EN: Record<string, string> = {
   // commands / chrome
   "cmd.openDashboard": "Open dashboard",
-  "view.title": "Health Vitals",
+  "view.title": "Dashboard",
   "ribbon.tooltip": "Health Vitals dashboard",
   "tab.overview": "Overview",
   "tab.detail": "Detail",
@@ -179,7 +179,7 @@ export const EN: Record<string, string> = {
 
 export const DE: Record<string, string> = {
   "cmd.openDashboard": "Dashboard öffnen",
-  "view.title": "Health Vitals",
+  "view.title": "Dashboard",
   "ribbon.tooltip": "Health Vitals Dashboard",
   "tab.overview": "Übersicht",
   "tab.detail": "Detail",

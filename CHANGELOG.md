@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- The dashboard tab is titled "Dashboard" (before: the plugin name), like the command that opens it.
 - **Health Vitals now needs Obsidian 1.15.1 or newer** (before: 1.8.7). The settings tab is drawn by Obsidian from the declarative definitions only; the old `display()` fallback for older versions is gone.
 - Kit pins move to obsidian-kit 0.116.0 and code-kit 0.97.0. The help row of the settings tab now comes from the shared `helpSettingDefinitionFor`; its wording is unchanged. Nothing else visible changes.
 
