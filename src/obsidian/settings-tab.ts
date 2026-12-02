@@ -1,8 +1,6 @@
-// Zweigleisige Settings (Muster audio-interface/src/obsidian/settings-tab.ts): EINE Definition für
-// den nativen 1.13-Host (Einstellungs-Suche) und den Fallback `display()` darunter.
+// Deklarativer Einstellungs-Tab (Floor 1.15.1): der Host zeichnet aus `getSettingDefinitions()`.
 import { PluginSettingTab, type App, type Plugin, type SettingDefinitionItem } from "obsidian";
-import { githubHelpUrls, helpSettingDefinition, HELP_SETTING_TEXTS_DE, HELP_SETTING_TEXTS_EN } from "../vendor/kit-obsidian/help-setting";
-import { renderSettingDefinitions } from "../vendor/kit-obsidian/settings_walker";
+import { helpSettingDefinitionFor } from "../vendor/kit-obsidian/help-setting";
 import { debounced } from "../vendor/kit/debounce";
 import { exportFormatLabel, getLang, t } from "../i18n/strings";
 import type { DashboardHost } from "./dashboard-view";
@@ -19,7 +17,6 @@ type Key = "exportFolder" | "exportFormat";
 const FOLDER_SAVE_DELAY_MS = 400;
 
 export class HealthVitalsSettingTab extends PluginSettingTab {
-  private cleanup: () => void = () => {};
   private readonly folderSave = debounced((v: string) => { this.host.setExportFolder(v); }, FOLDER_SAVE_DELAY_MS, window);
 
   constructor(app: App, plugin: Plugin, private readonly host: SettingsHost) {
@@ -29,10 +26,7 @@ export class HealthVitalsSettingTab extends PluginSettingTab {
   getSettingDefinitions(): SettingDefinitionItem<Key>[] {
     return [
       // UI-STANDARD §8 „Hilfe-Zeile": immer das erste Element.
-      helpSettingDefinition({
-        ...githubHelpUrls("health-vitals"),
-        texts: getLang() === "de" ? HELP_SETTING_TEXTS_DE : HELP_SETTING_TEXTS_EN,
-      }),
+      helpSettingDefinitionFor({ repo: "health-vitals", lang: getLang() }),
       {
         name: t("settings.exportFolder.name"),
         desc: t("settings.exportFolder.desc"),
@@ -62,20 +56,8 @@ export class HealthVitalsSettingTab extends PluginSettingTab {
     this.folderSave.schedule(value);
   }
 
-  private flushFolder(): void {
-    this.folderSave.flush();
-  }
-
-  // ── Imperativer Fallback (Obsidian < 1.13) ───────────────────────────────
-  display(): void {
-    this.cleanup();
-    this.containerEl.empty();
-    this.cleanup = renderSettingDefinitions(this.containerEl, this.getSettingDefinitions(), this, this.app);
-  }
-
   hide(): void {
-    this.flushFolder();
-    this.cleanup();
-    this.cleanup = () => {};
+    this.folderSave.flush();
+    super.hide();
   }
 }

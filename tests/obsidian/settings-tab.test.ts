@@ -1,6 +1,8 @@
 import { HealthVitalsSettingTab, type SettingsHost } from "../../src/obsidian/settings-tab";
 import { EN, DE, registerI18n } from "../../src/i18n/strings";
 import { setLang } from "../../src/vendor/kit/i18n";
+import { renderSettingDefinitions } from "../../src/vendor/kit-obsidian/settings_walker";
+import { makeFakeEl } from "../vendor/kit/obsidian-mock";
 
 function makeHost(over: Partial<SettingsHost> = {}): SettingsHost & { folder: string; format: "md" | "csv" } {
   const h: any = {
@@ -14,10 +16,12 @@ function makeHost(over: Partial<SettingsHost> = {}): SettingsHost & { folder: st
   return h;
 }
 
-/** Alle Zeilen, die `display()` angelegt hat, in Reihenfolge. */
+/** Zeichnet die Definitionen wie der Host (der Kit-Walker steht für ihn ein) und liefert die Zeilen. */
 function rows(tab: HealthVitalsSettingTab): any[] {
+  const el = makeFakeEl();
+  renderSettingDefinitions(el as any, tab.getSettingDefinitions() as any, tab as any, {} as any);
   const out: any[] = [];
-  for (const el of (tab.containerEl as any).children ?? []) if (el.__setting) out.push(el.__setting);
+  for (const child of (el as any).children ?? []) if (child.__setting) out.push(child.__setting);
   return out;
 }
 
@@ -26,7 +30,6 @@ describe("HealthVitalsSettingTab", () => {
 
   it("erste Zeile ist die Hilfe-Zeile (§8), danach Export-Ordner und -Format", () => {
     const tab = new HealthVitalsSettingTab({} as any, {} as any, makeHost());
-    tab.display();
     const r = rows(tab);
     expect(r.map((s) => s.nameValue)).toEqual(["Help", EN["settings.exportFolder.name"], EN["settings.exportFormat.name"]]);
     const help = r[0] as any;
@@ -37,9 +40,9 @@ describe("HealthVitalsSettingTab", () => {
   it("Hilfe-Zeile folgt der Oberflächensprache", () => {
     setLang("de");
     const tab = new HealthVitalsSettingTab({} as any, {} as any, makeHost());
-    tab.display();
-    expect(rows(tab)[0].nameValue).toBe("Hilfe");
-    expect(rows(tab)[1].nameValue).toBe(DE["settings.exportFolder.name"]);
+    const r = rows(tab);
+    expect(r[0].nameValue).toBe("Hilfe");
+    expect(r[1].nameValue).toBe(DE["settings.exportFolder.name"]);
   });
 
   it("Ordner: zeigt den gespeicherten Wert, speichert verzögert und beim Schließen sofort", () => {
@@ -47,7 +50,6 @@ describe("HealthVitalsSettingTab", () => {
     try {
       const host = makeHost();
       const tab = new HealthVitalsSettingTab({} as any, {} as any, host);
-      tab.display();
       const text = (rows(tab)[1] as any).components[0];
       expect(text.getValue()).toBe("Health");
       // Tastenanschläge: kein Schreibvorgang je Zeichen, nur der letzte Stand zählt.
@@ -64,7 +66,7 @@ describe("HealthVitalsSettingTab", () => {
     }
   });
 
-  it("deklarative Definition (Einstellungs-Suche ab 1.13): Hilfe zuerst, dann beide Schlüssel", () => {
+  it("deklarative Definition (Einstellungs-Suche): Hilfe zuerst, dann beide Schlüssel", () => {
     const tab = new HealthVitalsSettingTab({} as any, {} as any, makeHost());
     const defs = tab.getSettingDefinitions() as any[];
     expect(defs[0].name).toBe("Help");
@@ -74,7 +76,6 @@ describe("HealthVitalsSettingTab", () => {
   it("Format: Dropdown mit beschrifteten Optionen, Wahl landet im Host", () => {
     const host = makeHost();
     const tab = new HealthVitalsSettingTab({} as any, {} as any, host);
-    tab.display();
     const dd = (rows(tab)[2] as any).components[0];
     expect(dd.options).toEqual({ md: EN["export.format.md"], csv: EN["export.format.csv"] });
     expect(dd.getValue()).toBe("md");

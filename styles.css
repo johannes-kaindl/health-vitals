@@ -1,7 +1,7 @@
 /* Apple Health — Dashboard. Nur Theme-Variablen, Präfix ah-. */
 .ah-dashboard { padding: var(--size-4-2); }
 
-/* Kit: hub (obsidian-kit 0.115.0, HUB_CSS wortgleich aus src/vendor/kit-obsidian/hub.ts; das Kit injiziert kein CSS selbst). */
+/* Kit: hub (obsidian-kit 0.116.0, HUB_CSS wortgleich aus src/vendor/kit-obsidian/hub.ts; das Kit injiziert kein CSS selbst). */
 /* Hub-Tab-Leiste (obsidian-kit: buildHubInto). Die vier nummerierten Zutaten gehören
    zusammen — jede einzeln ist wirkungslos, s. Modulkopf von src/obsidian/hub.ts. */
 .okit-hub-root { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
@@ -37,6 +37,9 @@
   white-space: nowrap;
 }
 .okit-hub-tab-icon { display: inline-flex; flex: 0 0 auto; }
+/* Option iconOnlyBelow (seit Welle 40): unter der Breite zeigt jeder Tab nur das Icon; das Label-Element ist weg, der Name steht im aria-label am Tab. */
+.okit-hub-tabs.is-icon-only .okit-hub-tab-label { display: none; }
+.okit-hub-tabs.is-icon-only .okit-hub-tab { min-width: calc(var(--size-4-10) + var(--size-4-1)); padding-inline: var(--size-4-2); }   /* 44 px Tippfläche */
 .okit-hub-tab:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
 .okit-hub-tab.is-active { color: var(--text-normal); border-bottom-color: var(--interactive-accent); }
 /* Menü-Modus (Option overflow "menu", seit 0.107.0): die Leiste bleibt einzeilig, was nicht passt, liegt hinter dem Knopf.

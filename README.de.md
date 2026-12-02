@@ -30,7 +30,7 @@ Apples `Export.xml` ist schnell **mehrere Gigabyte** groß (im Testfall 2,6 GB m
 
 ## Voraussetzungen
 
-- **Obsidian 1.8.7** oder neuer.
+- **Obsidian 1.15.1** oder neuer.
 - **Desktop** — das Plugin ist `isDesktopOnly: true`; der Import mehrere Gigabyte großer XML-Dateien ist nur dort sinnvoll.
 - Ein **Apple-Health-Export** (`Export.zip` oder entpackte `Export.xml`), erzeugt in der Health-App auf dem iPhone. Ein iPhone ist damit nur zum Export nötig, nicht zum Benutzen des Plugins.
 
