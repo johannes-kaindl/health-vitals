@@ -9,6 +9,8 @@ import { initPluginLanguage } from "./vendor/kit-obsidian/plugin-language";
 import { validateSettings, oneOf, check, arrayThen, isPlainObject } from "./vendor/kit/settings_schema";
 import { registerHealthBlock, type CacheRead } from "./obsidian/codeblock";
 import { writeDailyValues } from "./obsidian/daily-note";
+import { cacheFacts, cliState, healthCliActions } from "./obsidian/cli";
+import { registerCliActions } from "./vendor/kit-obsidian/cli-actions";
 import { HealthVitalsSettingTab } from "./obsidian/settings-tab";
 import { t, registerI18n } from "./i18n/strings";
 
@@ -44,6 +46,8 @@ function migrateFavorites(favorites: readonly string[]): string[] {
 
 export default class AppleHealthPlugin extends Plugin implements DashboardHost {
   private cacheListeners = new Set<() => void>();
+  /** Was der letzte Zugriff auf den Cache fand (Zählwerte, kein Messwert): der Statusbefehl am CLI liest selbst keine Datei. */
+  private cacheSeen: Record<string, unknown> | null = null;
   private data: PluginData = validateSettings(DEFAULT_DATA, null);
 
   async onload(): Promise<void> {
@@ -68,6 +72,7 @@ export default class AppleHealthPlugin extends Plugin implements DashboardHost {
     });
     this.addSettingTab(new HealthVitalsSettingTab(this.app, this, this));
     this.addRibbonIcon("heart-pulse", t("ribbon.tooltip"), () => { void this.activateView(); });
+    registerCliActions(this, healthCliActions(this), { state: () => cliState(this.app, this, this.cacheSeen) });
   }
 
   onunload(): void {}
@@ -157,6 +162,12 @@ export default class AppleHealthPlugin extends Plugin implements DashboardHost {
   /** Liest den Cache und sagt, WARUM keiner da ist: ein Codeblock in einer Notiz zeigt „noch nichts
    *  importiert" und „Import veraltet" mit verschiedenen Zeilen, das Dashboard nur eine Notice. */
   async readCache(): Promise<CacheRead> {
+    const read = await this.readCacheFile();
+    this.cacheSeen = cacheFacts(read);
+    return read;
+  }
+
+  private async readCacheFile(): Promise<CacheRead> {
     try {
       const raw = await this.app.vault.adapter.read(this.cachePath());
       const cache = JSON.parse(raw) as HealthCache;
@@ -183,6 +194,7 @@ export default class AppleHealthPlugin extends Plugin implements DashboardHost {
 
   async writeCache(cache: HealthCache): Promise<void> {
     await this.app.vault.adapter.write(this.cachePath(), JSON.stringify(cache));
+    this.cacheSeen = cacheFacts({ cache, state: "ok" });
     // Offene Notizen mit Codeblöcken zeigen sonst stumm alte Zahlen.
     for (const cb of [...this.cacheListeners]) cb();
   }

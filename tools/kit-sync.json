@@ -41,7 +41,8 @@
         "is-record",
         "ensure-dir",
         "error-message",
-        "fold-case"
+        "fold-case",
+        { "name": "cli-contract", "ref": "0.103.0" }
       ]
     },
     {
@@ -68,7 +69,8 @@
         "settings_walker",
         "setting-body-host",
         "plugin-language",
-        "vault-folder"
+        "vault-folder",
+        { "name": "cli-actions", "ref": "0.121.0" }
       ],
       "rewrite": [
         [
@@ -90,7 +92,7 @@
       "source": "obsidian-kit",
       "from": "src/testing",
       "modules": [
-        "obsidian-mock",
+        { "name": "obsidian-mock", "ref": "0.121.0" },
         "window-timers"
       ]
     }

@@ -7,6 +7,12 @@ export interface SeriesStats {
   avg?: number; min?: number; max?: number; last?: number;
 }
 
+/** Der eine Kennwert einer Serie (Kachel der Übersicht und `health-vitals:metrics`): Mittel der Messungen bei `measure`,
+ *  sonst Mittel je Tag mit Daten; `undefined` ohne Tage im Zeitraum. */
+export function headlineValue(stats: SeriesStats): number | undefined {
+  return stats.policy === "measure" ? stats.avg : stats.avgPerDay;
+}
+
 export function computeStats(daily: Record<string, DayBucket>, policy: Policy, r: ResolvedRange): SeriesStats {
   const days = Object.keys(daily).filter((d) => d >= r.from && d <= r.to).sort();
   if (policy === "measure") {

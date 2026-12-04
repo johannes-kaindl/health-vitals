@@ -3,7 +3,7 @@ import { describeMetric, type Category } from "./metric-catalog";
 import { resolveRange, rollupDaily, type RangeKey, type RollupPoint, type Granularity } from "./rollup";
 import { buildChartGeometry, buildOverlayGeometry, buildStackGeometry, type ChartDims, type ChartGeometry, type OverlayGeometry, type StackGeometry } from "./chart-geometry";
 import { rollupSleepStages, STAGE_ORDER, type StageKey } from "./sleep-stages";
-import { computeStats } from "./series-stats";
+import { computeStats, headlineValue } from "./series-stats";
 import { formatByPolicy, formatAxisTick, formatTickLabel, formatDuration, formatValue } from "./format";
 import type { Policy } from "./types";
 import { t } from "../vendor/kit/i18n";
@@ -137,7 +137,7 @@ function computeTile(cache: HealthCache, id: string, sparkDims: ChartDims): Tile
   const r = resolveRange("all", range);
   const points = rollupDaily(series.daily, series.policy, r);
   const stats = computeStats(series.daily, series.policy, r);
-  const headline = series.policy === "measure" ? stats.avg ?? 0 : stats.avgPerDay ?? 0;
+  const headline = headlineValue(stats) ?? 0;
   return {
     id, name: info.name, category: info.category,
     valueText: formatByPolicy(headline, series.unit, series.policy),
