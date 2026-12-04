@@ -2,7 +2,7 @@
 
 An Obsidian plugin that reads **Apple Health exports** and makes the data searchable and visualizable inside your vault.
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/health-vitals?label=release)](https://github.com/johannes-kaindl/health-vitals/releases) [![Obsidian](https://img.shields.io/badge/obsidian-1.8.7%2B%20·%20desktop%20only-purple)](https://obsidian.md)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/health-vitals?label=release)](https://github.com/johannes-kaindl/health-vitals/releases) [![Obsidian](https://img.shields.io/badge/obsidian-1.15.1%2B%20·%20desktop%20only-purple)](https://obsidian.md)
 
 > 🇬🇧 English · [🇩🇪 Deutsch](https://github.com/johannes-kaindl/health-vitals/blob/main/README.de.md)
 
@@ -109,6 +109,43 @@ The command **Write values to today's daily note** copies today's values into th
 This plugin reads **one file outside your vault**: the health export you pick in the file dialog. That is necessary because an Apple Health export is several gigabytes and does not belong in a vault. That export file is only ever read — nothing about it is written, moved or sent anywhere. The data derived from it lands as `health-cache.json` in the plugin directory on your machine.
 
 Separately, the Detail tab can write value tables **inside** the vault as files on request — that is not access outside the vault, but an ordinary write into a folder you chose. Details under "Privacy".
+
+## Command line
+
+The plugin adds commands to Obsidian's command line interface (it has to be switched on in Obsidian's general settings). The commands need Obsidian 1.12.2 or newer (the plugin needs 1.15.1 anyway), work against the running desktop app and answer in English; add `format=json` for scripts. In a vault that is not the default vault, only `vault=<name>` as the first argument reaches them; without it the CLI answers `Error: Command … not found`. The exit code of the CLI is 0 even for an error and stderr stays empty, so read `ok` in the JSON answer; `obsidian-shell run` turns such an answer into exit 20.
+
+| Command | Parameters | What it does |
+|---|---|---|
+| `health-vitals:status` | | Lists the commands, the export and daily note settings and, once the imported data has been read, its counts and date range. No health values. |
+| `health-vitals:metrics` | `category=` (`activity`, `heart`, `body`, `sleep`, `nutrition`, `other`), `favorites`, `limit=` (default 20, at most 1000) | Reads: the metrics with their headline value over the whole period, favorites first |
+| `health-vitals:detail` | `metric=` (required, identifier or short form such as `StepCount`), `range=` (`1M`, `3M`, `1Y`, `all`; default `3M`), `limit=` (rows, default 14, at most 1000) | Reads: the figures of one metric and the newest rows of its value table |
+| `health-vitals:workouts` | `limit=` (workouts, default 10), `months=` (monthly sums, default 6); both at most 1000 | Reads: the newest workouts and monthly sums |
+| `health-vitals:daily-write` | exactly one of `path=`, `file=` (the daily note of the day); `day=<YYYY-MM-DD>` (default today); `dry-run` | Adds the missing `health_*` fields of that day to the frontmatter of the daily note |
+
+The answers carry your health data: whatever calls these commands (a terminal, a script, an agent) sees it and may keep it in a log. Every list is cut to a limit for that reason. The import has no command: the plugin reads an export only through the file dialog.
+
+The values below are invented.
+
+```text
+$ obsidian vault=<vault> health-vitals:metrics limit=1 format=json
+{"contract":1,"ok":true,"command":"health-vitals:metrics","effect":"none","paths":[],"data":{"total":3,"shown":1,"metrics":[{"metric":"HKQuantityTypeIdentifierRestingHeartRate","category":"heart","favorite":true,"policy":"measure","unit":"count/min","headline":"average of the readings","value":55}]}}
+
+$ obsidian vault=<vault> health-vitals:detail metric=StepCount
+HKQuantityTypeIdentifierStepCount, range 3M (2026-09-04 to 2026-12-04, by day): the newest 1 of 1 row.
+avg_per_day: 4444 count
+max_day: 4444 count
+total: 4444 count
+2026-12-04  4444
+
+$ obsidian vault=<vault> health-vitals:daily-write path=Daily/2026-03-02.md day=2026-03-02 dry-run format=json
+{"contract":1,"ok":true,"command":"health-vitals:daily-write","effect":"none","paths":[],"dry_run":true,"planned":{"effect":"changed","paths":["Daily/2026-03-02.md"]},"data":{"note":"Daily/2026-03-02.md","day":"2026-03-02","keys":["health_steps","health_sleep_h","health_resting_hr"],"values":{"health_steps":2222,"health_sleep_h":7.5,"health_resting_hr":55}}}
+
+$ obsidian vault=<vault> health-vitals:daily-write path=Other.md day=2026-03-02 format=json
+{"contract":1,"ok":false,"command":"health-vitals:daily-write","error":{"code":"usage","message":"Other.md is not the daily note of 2026-03-02","hint":"The daily note of that day is Daily/2026-03-02.md (core plugin \"Daily notes\"); name it, or give the day= it belongs to."}}
+```
+
+- `daily-write` only writes the daily note of the day, as the core plugin "Daily notes" names it. It never creates the note and never changes a field that is there; when nothing is missing it answers `unchanged` and does not open the note for writing. As with the command in the app, Obsidian writes the whole frontmatter block anew: your fields keep their values, but a list written as `[a, b]` comes back as a block list and YAML comments are lost.
+- `status` reads no file. Until the dashboard, a code block or another command has read the imported data since Obsidian started, it shows `cache: not-read`.
 
 ## Configuration
 

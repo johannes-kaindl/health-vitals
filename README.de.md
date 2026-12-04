@@ -2,7 +2,7 @@
 
 Obsidian-Plugin, das **Apple-Health-Exports** einliest und die Daten im Vault durchsuchbar und visualisierbar macht.
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE) [![Doku: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/health-vitals?label=release)](https://github.com/johannes-kaindl/health-vitals/releases) [![Obsidian](https://img.shields.io/badge/obsidian-1.8.7%2B%20·%20nur%20Desktop-purple)](https://obsidian.md)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE) [![Doku: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/health-vitals?label=release)](https://github.com/johannes-kaindl/health-vitals/releases) [![Obsidian](https://img.shields.io/badge/obsidian-1.15.1%2B%20·%20nur%20Desktop-purple)](https://obsidian.md)
 
 > [🇬🇧 English](https://github.com/johannes-kaindl/health-vitals/blob/main/README.md) · 🇩🇪 Deutsch
 >
@@ -79,6 +79,25 @@ Die Werte-Tabelle unter dem Chart lässt sich aufklappen und in die Zwischenabla
 Dieses Plugin liest **eine Datei außerhalb deines Vaults**: den Health-Export, den du im Dateidialog auswählst. Das ist nötig, weil ein Apple-Health-Export mehrere Gigabyte groß ist und nicht sinnvoll in einen Vault gehört. Diese Export-Datei selbst wird ausschließlich gelesen — nichts davon wird geschrieben, verschoben oder irgendwohin gesendet. Die daraus ausgewerteten Daten landen als `health-cache.json` im Plugin-Verzeichnis auf deinem Rechner.
 
 Getrennt davon kann das Detail-Tab auf Wunsch Werte-Tabellen **innerhalb** des Vaults als Datei ablegen — das ist kein Zugriff außerhalb des Vaults, sondern ein gewöhnlicher Schreibvorgang in einen von dir gewählten Ordner deines Vaults. Details dazu unter „Datenschutz".
+
+## Kommandozeile
+
+Das Plugin meldet Befehle an der Kommandozeile von Obsidian an (in den allgemeinen Einstellungen von Obsidian einzuschalten). Die Befehle brauchen Obsidian ab 1.12.2, laufen gegen die geöffnete Desktop-App und antworten auf Englisch; für Skripte `format=json`. In einem Vault, der nicht der Standard-Vault ist, erreicht sie nur `vault=<name>` an erster Stelle; ohne antwortet das CLI `Error: Command … not found`. Der Exit-Code des CLI ist auch bei Fehlern 0 und stderr leer, `obsidian-shell run` macht daraus Exit 20.
+
+| Befehl | Parameter | Wirkung |
+|---|---|---|
+| `health-vitals:status` | | Befehle, Einstellungen und (nach dem ersten Lesen) Zählwerte und Zeitraum der importierten Daten, keine Gesundheitswerte |
+| `health-vitals:metrics` | `category=`, `favorites`, `limit=` (Standard 20) | liest: Metriken mit Kennwert über den ganzen Zeitraum |
+| `health-vitals:detail` | `metric=` (Pflicht), `range=` (`1M`, `3M`, `1Y`, `all`), `limit=` (Standard 14) | liest: Kennwerte und die jüngsten Zeilen der Wertetabelle |
+| `health-vitals:workouts` | `limit=` (Standard 10), `months=` (Standard 6) | liest: jüngste Workouts und Monatssummen |
+| `health-vitals:daily-write` | `path=` oder `file=` (die Daily Note des Tages), `day=<YYYY-MM-DD>`, `dry-run` | ergänzt fehlende `health_*`-Felder dieser Daily Note |
+
+Die Antworten tragen deine Gesundheitsdaten: Wer die Befehle aufruft, sieht sie und kann sie protokollieren. Wie beim Befehl in der App schreibt Obsidian dabei den ganzen Frontmatter-Block neu (Listen in Klammerform werden zu Blocklisten, YAML-Kommentare gehen verloren). Der Import hat keinen Befehl. Beispiel (Werte erfunden):
+
+```text
+$ obsidian vault=<vault> health-vitals:daily-write path=Daily/2026-03-02.md day=2026-03-02 dry-run format=json
+{"contract":1,"ok":true,"command":"health-vitals:daily-write","effect":"none","paths":[],"dry_run":true,"planned":{"effect":"changed","paths":["Daily/2026-03-02.md"]},"data":{"note":"Daily/2026-03-02.md","day":"2026-03-02","keys":["health_steps","health_sleep_h","health_resting_hr"],"values":{"health_steps":2222,"health_sleep_h":7.5,"health_resting_hr":55}}}
+```
 
 ## Konfiguration
 
