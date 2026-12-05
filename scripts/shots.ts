@@ -83,11 +83,11 @@ const DICHTE = 2;
 const FENSTER_BREITE = 1200;
 const FENSTER_HOEHE = 900;
 
-/** `METRIC_SLEEP_ASLEEP` aus src/core/sleep-session.ts. */
+/** `METRIC_SLEEP_ASLEEP` aus src/vendor/kit-app/health-vitals/core/sleep-session.ts. */
 const METRIK_SCHLAF = "SleepAsleep";
 const METRIK_RUHEPULS = "HKQuantityTypeIdentifierRestingHeartRate";
 
-/** Index in `RANGES` aus src/obsidian/tabs/detail.ts: 0=1M, 1=3M, 2=1Y, 3=All. */
+/** Index in `RANGES` aus src/vendor/kit-app/health-vitals/obsidian/tabs/detail.ts: 0=1M, 1=3M, 2=1Y, 3=All. */
 const ZEITRAUM = { einMonat: 0, dreiMonate: 1, einJahr: 2, alles: 3 } as const;
 
 // --- Bausteine ---------------------------------------------------------------
@@ -130,7 +130,7 @@ async function dashboard(cdp: Cdp): Promise<boolean> {
   return true;
 }
 
-/** Auf einen Tab schalten. `index` folgt `TABS` aus src/obsidian/dashboard-view.ts:
+/** Auf einen Tab schalten. `index` folgt `TABS` aus src/vendor/kit-app/health-vitals/obsidian/dashboard-view.ts:
  *  0=Overview, 1=Detail, 2=Workouts. */
 async function tab(cdp: Cdp, index: number): Promise<void> {
   await cdp.evaluate(`

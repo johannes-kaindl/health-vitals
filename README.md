@@ -229,7 +229,7 @@ npm run lint       # eslint (obsidianmd, type-checked)
 npm run deploy     # build + copy to $OBSIDIAN_PLUGIN_DIR
 ```
 
-The code is split into a **pure core layer** (`src/core/` — parser, aggregation, chart geometry, view models; no `obsidian` import, testable in Node) and an **Obsidian layer** (`src/obsidian/` — view, SVG rendering, file access). Conventions and architecture notes: `AGENTS.md`.
+The code lives as an app in [obsidian-kit](https://git.jkaindl.de/jkaindl/obsidian-kit) and is vendored into `src/vendor/kit-app/health-vitals/`; the only file of this repository's own source is `src/main.ts`. It is split into a **pure core layer** (`core/` — parser, aggregation, chart geometry, view models; no `obsidian` import, testable in Node) and an **Obsidian layer** (`obsidian/` — view, SVG rendering, file access). Its tests run in obsidian-kit. Conventions and architecture notes: `AGENTS.md`.
 
 **Note for contributors:** renderer-specific behaviour (SVG DOM, `ItemView`, web workers) is invisible to Node unit tests — changes to the Obsidian layer need a manual test in real Obsidian on top.
 

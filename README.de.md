@@ -184,7 +184,7 @@ npm run lint       # eslint (obsidianmd, type-checked)
 npm run deploy     # build + copy nach $OBSIDIAN_PLUGIN_DIR
 ```
 
-Der Code ist in eine **reine Kern-Schicht** (`src/core/` — Parser, Aggregation, Chart-Geometrie, ViewModels; ohne `obsidian`-Import, in Node testbar) und eine **Obsidian-Schicht** (`src/obsidian/` — View, SVG-Rendering, Dateizugriff) getrennt. Konventionen und Architektur-Notizen: `AGENTS.md`.
+Der Code liegt als App in [obsidian-kit](https://git.jkaindl.de/jkaindl/obsidian-kit) und ist nach `src/vendor/kit-app/health-vitals/` vendort; eigen ist in diesem Repo nur `src/main.ts`. Er ist in eine **reine Kern-Schicht** (`core/` — Parser, Aggregation, Chart-Geometrie, ViewModels; ohne `obsidian`-Import, in Node testbar) und eine **Obsidian-Schicht** (`obsidian/` — View, SVG-Rendering, Dateizugriff) getrennt. Die Fachtests laufen in obsidian-kit. Konventionen und Architektur-Notizen: `AGENTS.md`.
 
 **Hinweis für Beiträge:** Renderer-spezifisches Verhalten (SVG-DOM, `ItemView`, Web-Worker) ist in Node-Unit-Tests unsichtbar — Änderungen an der Obsidian-Schicht brauchen zusätzlich einen manuellen Test in echtem Obsidian.
 

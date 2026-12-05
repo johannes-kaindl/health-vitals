@@ -81,9 +81,9 @@ import { createBilanz, parseArgs, runDriver } from "../../tools/obsidian-cdp/bil
 import { buildVault, requireEigenerBuild, stagingVaultDir } from "../../tools/obsidian-cdp/vault.js";
 
 const PLUGIN_ID = "health-vitals";
-/** `VIEW_TYPE_DASHBOARD` aus src/obsidian/dashboard-view.ts — historisch, bleibt (PROF-OBS-11). */
+/** `VIEW_TYPE_DASHBOARD` aus src/vendor/kit-app/health-vitals/obsidian/dashboard-view.ts — historisch, bleibt (PROF-OBS-11). */
 const VIEW_TYPE = "apple-health-dashboard";
-/** `METRIC_SLEEP_ASLEEP` aus src/core/sleep-session.ts. */
+/** `METRIC_SLEEP_ASLEEP` aus src/vendor/kit-app/health-vitals/core/sleep-session.ts. */
 const METRIC_SLEEP = "SleepAsleep";
 
 /**
@@ -94,7 +94,7 @@ const METRIC_SLEEP = "SleepAsleep";
  */
 const KONTRAST_MIN = 3;
 
-/** `UNSPECIFIED_NOTE_THRESHOLD` aus src/core/view-model.ts. */
+/** `UNSPECIFIED_NOTE_THRESHOLD` aus src/vendor/kit-app/health-vitals/core/view-model.ts. */
 const NOTE_SCHWELLE = 0.5;
 
 // --- Protokoll ---------------------------------------------------------------
@@ -413,7 +413,7 @@ async function stelleWorkoutsHer(cdp: Cdp): Promise<boolean> {
 }
 
 /** Zeitraum über die Schaltfläche wählen — der echte Weg des Nutzers.
- *  `index` folgt `RANGES` in src/obsidian/tabs/detail.ts: 0=1M, 1=3M, 2=1Y, 3=Alles.
+ *  `index` folgt `RANGES` in src/vendor/kit-app/health-vitals/obsidian/tabs/detail.ts: 0=1M, 1=3M, 2=1Y, 3=Alles.
  *  Die **erste** `.ah-range-bar` im Panel ist die Zeitraum-Leiste; eine zweite gleicher
  *  Klasse steht in der Export-Zeile (MD/CSV). */
 async function waehleZeitraum(cdp: Cdp, index: number): Promise<string | null> {

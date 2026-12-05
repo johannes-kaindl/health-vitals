@@ -122,7 +122,7 @@ npm run smoke:gui -- --vault apple-health
 
 **24/24 grün.**
 
-**Gegenprobe** (Pflicht, sonst ist ein grüner Prüfpunkt nichts wert): Text der beiden Spans in `src/obsidian/tabs/workouts.ts` testweise auf `""` gesetzt, `npm run deploy && npm run smoke:gui -- --vault apple-health --section workouts` gefahren:
+**Gegenprobe** (Pflicht, sonst ist ein grüner Prüfpunkt nichts wert): Text der beiden Spans in `src/obsidian/tabs/workouts.ts` (heute obsidian-kit `src/apps/health-vitals/obsidian/tabs/workouts.ts`) testweise auf `""` gesetzt, `npm run deploy && npm run smoke:gui -- --vault apple-health --section workouts` gefahren:
 
 ```
 ✓ Workouts — Monatssumme — sichtbar=true, Text: 2026-06 · 12 Workouts · 69,6 km · 4.871 kcal

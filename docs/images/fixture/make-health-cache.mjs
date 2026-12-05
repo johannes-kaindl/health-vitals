@@ -19,7 +19,7 @@
  *
  * - **Fester Seed** (mulberry32, fünf Zeilen) statt `Math.random`.
  * - **Festes Enddatum** statt „heute". Die Zeitraum-Umschalter des Plugins rechnen relativ
- *   zu `dateRange.to` aus dem Cache (`resolveRange` in src/core/rollup.ts), nicht zum
+ *   zu `dateRange.to` aus dem Cache (`resolveRange` in src/vendor/kit-app/health-vitals/core/rollup.ts), nicht zum
  *   Kalender — ein Cache, der 2026-06-30 endet, zeigt bei „1M" also den Juni 2026 und
  *   nicht etwa nichts. Ohne diese Eigenschaft müsste das Fixture mitaltern.
  *
@@ -98,7 +98,7 @@ ALLE.forEach((t, i) => { t.fortschritt = i / (ALLE.length - 1); });
 
 /**
  * Eine Serie ist ein Bauplan, keine Tabelle: `wert(tag)` erzeugt den Tageswert, `policy`
- * bestimmt die Bucket-Form (src/core/aggregation-policy.ts — `sum` addiert, `measure`
+ * bestimmt die Bucket-Form (src/vendor/kit-app/health-vitals/core/aggregation-policy.ts — `sum` addiert, `measure`
  * trägt min/max/avg, `duration` Minuten).
  */
 const SERIEN = [
