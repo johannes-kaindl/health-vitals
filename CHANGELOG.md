@@ -10,7 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
-- Kit pins for the command line: obsidian-kit 0.121.0 (`cli-actions`, test mock) and code-kit 0.103.0 (`cli-contract`).
+- Kit pins move to obsidian-kit 0.126.0 and code-kit 0.105.0.
 
 ## [0.10.0] — 2026-12-02
 

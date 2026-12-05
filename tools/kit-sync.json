@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.116.0"
+      "ref": "0.126.0"
     },
     "code-kit": {
-      "ref": "0.97.0"
+      "ref": "0.105.0"
     }
   },
   "targets": [
@@ -42,7 +42,7 @@
         "ensure-dir",
         "error-message",
         "fold-case",
-        { "name": "cli-contract", "ref": "0.103.0" }
+        "cli-contract"
       ]
     },
     {
@@ -70,7 +70,7 @@
         "setting-body-host",
         "plugin-language",
         "vault-folder",
-        { "name": "cli-actions", "ref": "0.121.0" }
+        "cli-actions"
       ],
       "rewrite": [
         [
@@ -92,7 +92,7 @@
       "source": "obsidian-kit",
       "from": "src/testing",
       "modules": [
-        { "name": "obsidian-mock", "ref": "0.121.0" },
+        "obsidian-mock",
         "window-timers"
       ]
     }
