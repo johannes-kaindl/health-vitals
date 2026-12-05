@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.116.0"
+      "ref": "4f65606"
     },
     "code-kit": {
-      "ref": "0.97.0"
+      "ref": "0.105.0"
     }
   },
   "targets": [
@@ -42,7 +42,7 @@
         "ensure-dir",
         "error-message",
         "fold-case",
-        { "name": "cli-contract", "ref": "0.103.0" }
+        "cli-contract"
       ]
     },
     {
@@ -66,11 +66,9 @@
         "help-setting",
         "hub",
         "moment",
-        "settings_walker",
-        "setting-body-host",
         "plugin-language",
         "vault-folder",
-        { "name": "cli-actions", "ref": "0.121.0" }
+        "cli-actions"
       ],
       "rewrite": [
         [
@@ -92,9 +90,155 @@
       "source": "obsidian-kit",
       "from": "src/testing",
       "modules": [
-        { "name": "obsidian-mock", "ref": "0.121.0" },
-        "window-timers"
+        "obsidian-mock",
+        "kit-css"
       ]
+    },
+    {
+      "dir": "src/vendor/kit-app/health-vitals",
+      "source": "obsidian-kit",
+      "from": "src/apps/health-vitals",
+      "modules": [
+        "index",
+        "strings",
+        "styles"
+      ],
+      "rewrite": [
+        [
+          "../../obsidian/",
+          "../../kit-obsidian/"
+        ],
+        [
+          "../../pure/",
+          "../../kit/"
+        ],
+        [
+          "../../vendor/code-kit/pure/",
+          "../../kit/"
+        ],
+        [
+          "../../vendor/code-kit/web/",
+          "../../kit/"
+        ]
+      ]
+    },
+    {
+      "dir": "src/vendor/kit-app/health-vitals/core",
+      "source": "obsidian-kit",
+      "from": "src/apps/health-vitals/core",
+      "modules": [
+        "aggregation-policy",
+        "aggregator",
+        "apple-date",
+        "block-spec",
+        "chart-geometry",
+        "daily-values",
+        "export-path",
+        "format",
+        "health-parser",
+        "import-state",
+        "metric-catalog",
+        "pipeline",
+        "rollup",
+        "serialize",
+        "series-stats",
+        "sleep-session",
+        "sleep-stages",
+        "types",
+        "units",
+        "view-model",
+        "workout-catalog",
+        "workout-summary",
+        "xml-tokenizer"
+      ],
+      "rewrite": [
+        [
+          "../../../obsidian/",
+          "../../../kit-obsidian/"
+        ],
+        [
+          "../../../pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../vendor/code-kit/pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../vendor/code-kit/web/",
+          "../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/health-vitals"
+    },
+    {
+      "dir": "src/vendor/kit-app/health-vitals/obsidian",
+      "source": "obsidian-kit",
+      "from": "src/apps/health-vitals/obsidian",
+      "modules": [
+        "app",
+        "chart-render",
+        "cli",
+        "clipboard",
+        "codeblock",
+        "daily-note",
+        "dashboard-view",
+        "export-writer",
+        "file-picker",
+        "health-source",
+        "import-controller",
+        "settings-tab"
+      ],
+      "rewrite": [
+        [
+          "../../../obsidian/",
+          "../../../kit-obsidian/"
+        ],
+        [
+          "../../../pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../vendor/code-kit/pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../vendor/code-kit/web/",
+          "../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/health-vitals"
+    },
+    {
+      "dir": "src/vendor/kit-app/health-vitals/obsidian/tabs",
+      "source": "obsidian-kit",
+      "from": "src/apps/health-vitals/obsidian/tabs",
+      "modules": [
+        "activity",
+        "detail",
+        "import",
+        "overview",
+        "workouts"
+      ],
+      "rewrite": [
+        [
+          "../../../../obsidian/",
+          "../../../../kit-obsidian/"
+        ],
+        [
+          "../../../../pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/pure/",
+          "../../../../kit/"
+        ],
+        [
+          "../../../../vendor/code-kit/web/",
+          "../../../../kit/"
+        ]
+      ],
+      "vendorJson": "src/vendor/kit-app/health-vitals"
     }
   ]
 }

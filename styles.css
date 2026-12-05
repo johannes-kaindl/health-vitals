@@ -1,7 +1,6 @@
-/* Apple Health — Dashboard. Nur Theme-Variablen, Präfix ah-. */
-.ah-dashboard { padding: var(--size-4-2); }
+/* Erzeugt von scripts/build-styles.mjs aus den vendorten CSS-Konstanten — nicht hier ändern, die Quelle liegt in obsidian-kit. Nur Theme-Variablen (UI-STANDARD §3). */
 
-/* Kit: hub (obsidian-kit 0.116.0, HUB_CSS wortgleich aus src/vendor/kit-obsidian/hub.ts; das Kit injiziert kein CSS selbst). */
+/* ── HUB_CSS (src/vendor/kit-obsidian/hub.ts) ── */
 /* Hub-Tab-Leiste (obsidian-kit: buildHubInto). Die vier nummerierten Zutaten gehören
    zusammen — jede einzeln ist wirkungslos, s. Modulkopf von src/obsidian/hub.ts. */
 .okit-hub-root { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
@@ -81,6 +80,27 @@ button.okit-hub-more.is-hidden { display: none; }
 .okit-hub-panel { height: 100%; overflow: auto; }
 .okit-hub-panel.is-hidden { display: none; }
 
+/* ── COLLAPSIBLE_CSS (src/vendor/kit-obsidian/collapsible.ts) ── */
+.okit-collapsible-header {
+  display: flex; align-items: center; gap: var(--size-4-2);
+  cursor: pointer; padding: var(--size-4-2) 0;
+  font-weight: var(--font-semibold); color: var(--text-normal);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.okit-collapsible-header:hover { color: var(--text-accent); }
+.okit-collapsible-header:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-s);
+}
+.okit-collapsible-chevron { display: inline-flex; color: var(--text-muted); }
+.okit-collapsible-body { padding-top: var(--size-4-2); }
+.okit-collapsible-body.is-collapsed { display: none; }
+
+/* ── HEALTH_VITALS_CSS (src/vendor/kit-app/health-vitals/styles.ts) ── */
+/* Health Vitals — Dashboard. Nur Theme-Variablen, Präfix ah-. */
+.ah-dashboard { padding: var(--size-4-2); }
+
 .ah-tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--size-4-2); }
 .ah-tile { background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); padding: var(--size-4-2); cursor: pointer; }
 .ah-tile:hover { background: var(--background-modifier-hover); }
@@ -119,10 +139,10 @@ button.okit-hub-more.is-hidden { display: none; }
 
 /* Ein Chart bringt seine Masse selbst mit — sie haengen an der Klasse, die jedes
    Chart traegt, nicht am Container, in dem es gerade steckt. Vorher stand die Regel
-   auf `.ah-detail-chart`; der Workouts-Tab musste diese Klasse deshalb mitbenutzen,
+   auf .ah-detail-chart; der Workouts-Tab musste diese Klasse deshalb mitbenutzen,
    obwohl er nicht der Detail-Tab ist, und das Phasen-Chart mit eigenem Container
    rechnete korrekt, hatte aber keine Flaeche. Die Sparkline ueberschreibt die Hoehe
-   bewusst (`.ah-tile-spark svg`, hoehere Spezifitaet). */
+   bewusst (.ah-tile-spark svg, hoehere Spezifitaet). */
 .ah-chart { width: 100%; height: auto; display: block; }
 .ah-chart-line { stroke: var(--interactive-accent); stroke-width: 2; fill: none; }
 .ah-chart-band { fill: var(--interactive-accent); opacity: 0.15; }
@@ -215,10 +235,10 @@ button.okit-hub-more.is-hidden { display: none; }
      Kommentar zeigt, der die Warnung erklärt, wäre kaum zu diagnostizieren. */
   gap: 0 var(--size-4-2);
 }
-/* Breite kommt pro Render aus chart-render.ts als `--ah-axis-width` (an die längste
-   Beschriftung angepasst, siehe Kommentar dort); ohne Wert gilt `auto` mit dem
+/* Breite kommt pro Render aus chart-render.ts als --ah-axis-width (an die längste
+   Beschriftung angepasst, siehe Kommentar dort); ohne Wert gilt auto mit dem
    Mindestmaß als Fallback, solange kein Tick vorliegt. Die Lage jeder Beschriftung
-   kommt ebenso als `--ah-tick-top` bzw. `--ah-tick-left`. */
+   kommt ebenso als --ah-tick-top bzw. --ah-tick-left. */
 .ah-axis-y { position: relative; min-width: 1ch; width: var(--ah-axis-width, auto); }
 .ah-axis-x { position: relative; height: 1.6em; }
 /* Vergleich: dritte Spalte für die rechte Achse der zweiten Serie. */
@@ -251,23 +271,6 @@ button.okit-hub-more.is-hidden { display: none; }
    Stärke untergeht: zwischen 92 Balken, in fremden Themes, bei Farbfehlsichtigkeit. */
 .ah-chart-week { stroke: var(--text-faint); stroke-width: 1; stroke-dasharray: 4 4; }
 
-/* --- Kit: collapsible section (verbatim aus src/vendor/kit-obsidian/collapsible.ts, COLLAPSIBLE_CSS) --- */
-.okit-collapsible-header {
-  display: flex; align-items: center; gap: var(--size-4-2);
-  cursor: pointer; padding: var(--size-4-2) 0;
-  font-weight: var(--font-semibold); color: var(--text-normal);
-  border-bottom: 1px solid var(--background-modifier-border);
-}
-.okit-collapsible-header:hover { color: var(--text-accent); }
-.okit-collapsible-header:focus-visible {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-s);
-}
-.okit-collapsible-chevron { display: inline-flex; color: var(--text-muted); }
-.okit-collapsible-body { padding-top: var(--size-4-2); }
-.okit-collapsible-body.is-collapsed { display: none; }
-
 /* --- Werte-Tabelle (Slice 3c) --- */
 .ah-table-wrap { max-height: 22em; overflow: auto; }
 .ah-table { width: 100%; border-collapse: collapse; font-size: var(--font-ui-small); }
@@ -294,7 +297,7 @@ button.okit-hub-more.is-hidden { display: none; }
 /* Kopier-Quittung: Der Knopf trägt für 800 ms einen anderen Text. Die Mindestbreite ist
    großzügiger als das längste Label und verhindert, dass er beim Textwechsel die Breite
    ändert und die Nachbarknöpfe verschiebt — genau in dem Moment, in dem der Blick auf ihm
-   liegt. Sie hängt an einer eigenen Klasse statt an `.ah-export-row button`: In derselben
+   liegt. Sie hängt an einer eigenen Klasse statt an .ah-export-row button: In derselben
    Zeile stehen die Format-Umschalter MD/CSV, die von einer Mindestbreite für ein
    Acht-Zeichen-Wort grotesk auseinandergezogen würden.
    Die Farbe kommt zum geänderten Text hinzu, sie trägt den Zustand nicht allein
@@ -313,14 +316,14 @@ button.okit-hub-more.is-hidden { display: none; }
    unbestimmte Zeit bewusst neutral: sie ist keine Phase, sondern deren Fehlen. */
 .ah-stage-deep { fill: var(--color-blue); background-color: var(--color-blue); }
 /* Kern traegt keine reine Akzentvariable, sondern eine mit der Textfarbe abgedunkelte:
-   `--color-cyan` allein kam in hellen Belegungen auf 1:2,29 gegen den Hintergrund und
+   --color-cyan allein kam in hellen Belegungen auf 1:2,29 gegen den Hintergrund und
    verfehlte damit WCAG 1.4.11 (verlangt 3:1) — gemessen im vanilla Vault, nicht geschaetzt
    (docs/SMOKE.md). Der Beimischung liegt dieselbe Gattungsregel zugrunde wie unten bei
-   `unspecified`: eine Textvariable schuldet Kontrast zum Grund, eine Akzentvariable nicht.
+   unspecified: eine Textvariable schuldet Kontrast zum Grund, eine Akzentvariable nicht.
    Der Anteil 75 % ist der groesste, der in ALLEN vier Belegungen (Standard/Kuro x hell/
    dunkel) ueber 3:1 bleibt (3,55 hell, 10,9 dunkel) — und er haelt den Farbton, sodass
    die Reihe blau -> tuerkis -> violett weiterhin die Schlaftiefe erzaehlt. Weniger Cyan
-   verbessert den Kontrast, laesst die Phase aber ins Grau von `unspecified` laufen: bei
+   verbessert den Kontrast, laesst die Phase aber ins Grau von unspecified laufen: bei
    65 % faellt der Farbabstand unter Deuteranopie von 6,8 auf 2,4. */
 .ah-stage-core {
   fill: color-mix(in srgb, var(--color-cyan) 75%, var(--text-normal));
@@ -328,11 +331,11 @@ button.okit-hub-more.is-hidden { display: none; }
 }
 .ah-stage-rem { fill: var(--color-purple); background-color: var(--color-purple); }
 /* Unbestimmt bleibt neutral, muss aber sichtbar sein — bei „Alles" sind zwei Drittel
-   der Flaeche diese Farbe. Zuerst stand hier `--background-modifier-border`: gemessen
+   der Flaeche diese Farbe. Zuerst stand hier --background-modifier-border: gemessen
    1,06:1 gegen den Hintergrund, also gar nichts. Eine Rahmenvariable ist fuer duenne
    Linien gedacht und schuldet keinem Theme Kontrast zur Flaeche; eine Textvariable
-   schuldet ihn, sonst waere das Theme unlesbar. `--text-faint` schied aus, weil es in
-   manchen Themes exakt `--color-blue` ist (in Kuro beides #6272a4) und dann mit „Tief"
+   schuldet ihn, sonst waere das Theme unlesbar. --text-faint schied aus, weil es in
+   manchen Themes exakt --color-blue ist (in Kuro beides #6272a4) und dann mit „Tief"
    kollidiert. */
 .ah-stage-unspecified {
   fill: var(--text-muted);
