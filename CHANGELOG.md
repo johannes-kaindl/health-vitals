@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - The plugin's code moved into [obsidian-kit](https://git.jkaindl.de/jkaindl/obsidian-kit) as the app `health-vitals`; this repository keeps `main.ts`, which mounts it. Behaviour, commands, settings, cached data and the command line actions are unchanged.
-- Kit pins for the command line: obsidian-kit 0.121.0 (`cli-actions`, test mock) and code-kit 0.103.0 (`cli-contract`).
+- Kit pins move to obsidian-kit 0.126.0 plus the app commit and code-kit 0.105.0. One effect on the command line (`cli-actions`): a failed answer that claims a write but names no path now reports the effect as `unknown`.
 
 ## [0.10.0] — 2026-12-02
 

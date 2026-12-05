@@ -1,7 +1,7 @@
 {
   "source": "obsidian-kit",
-  "version": "0.125.0",
-  "sha": "4f65606",
+  "version": "0.126.0",
+  "sha": "a4138b6",
   "code_kit_version": "0.105.0",
   "vendored": "vault-path.ts",
   "note": "Verbatim snapshot aus ZWEI Quellen (obsidian-kit + code-kit); welche Datei woher stammt, sagt ihr eigener Kopf. Never hand-edit. Re-vendor via tools/sync-kit.sh. version/sha gelten AUSSCHLIESSLICH fuer die unter \"vendored\" gelisteten Dateien. kit-obsidian/ siehe dessen VENDOR.json.",

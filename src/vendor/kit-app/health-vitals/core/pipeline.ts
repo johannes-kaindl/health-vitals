@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.125.0, src/apps/health-vitals/core/pipeline.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.126.0, src/apps/health-vitals/core/pipeline.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { XmlTokenizer, type Token } from "./xml-tokenizer";
 import { EventReader } from "./health-parser";
 import { Aggregator } from "./aggregator";

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.125.0, src/apps/health-vitals/core/aggregator.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.126.0, src/apps/health-vitals/core/aggregator.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { policyFor, type Policy } from "./aggregation-policy";
 import { localDay, durationMinutes } from "./apple-date";
 import type { HealthEvent } from "./health-parser";

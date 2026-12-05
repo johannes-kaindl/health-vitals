@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.125.0, src/apps/health-vitals/core/units.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.126.0, src/apps/health-vitals/core/units.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /**
  * Umrechnung der Einheiten, die Apple Health an Werten mitliefert.
  *

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.125.0, src/apps/health-vitals/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.126.0, src/apps/health-vitals/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Deklarativer Einstellungs-Tab (Floor 1.15.1): der Host zeichnet aus `getSettingDefinitions()`.
 import { PluginSettingTab, type App, type Plugin, type SettingDefinitionItem } from "obsidian";
 import { helpSettingDefinitionFor } from "../../../kit-obsidian/help-setting";
