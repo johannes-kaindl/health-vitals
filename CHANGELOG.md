@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-05
+
 ### Added
 
 - Commands for Obsidian's command line interface: `health-vitals:status`, `health-vitals:metrics`, `health-vitals:detail`, `health-vitals:workouts` read the imported data (every list is cut to a limit, the status shows counts and dates and no measured value); `health-vitals:daily-write` adds the health values of a day to that day's daily note, with `dry-run`. See "Command line" in the README.
