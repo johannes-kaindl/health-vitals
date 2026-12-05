@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.126.0, src/apps/health-vitals/core/view-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.127.0, src/apps/health-vitals/core/view-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { HealthCache } from "./types";
 import { describeMetric, type Category } from "./metric-catalog";
 import { resolveRange, rollupDaily, type RangeKey, type RollupPoint, type Granularity } from "./rollup";

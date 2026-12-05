@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.126.0, src/apps/health-vitals/obsidian/daily-note.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.127.0, src/apps/health-vitals/obsidian/daily-note.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { getFrontMatterInfo, parseYaml, type App, type TFile } from "obsidian";
 import { dailyValues } from "../core/daily-values";
 import type { HealthCache } from "../core/types";

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.126.0, src/apps/health-vitals/obsidian/tabs/workouts.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.127.0, src/apps/health-vitals/obsidian/tabs/workouts.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { HealthCache } from "../../core/types";
 import { summarizeWorkouts } from "../../core/workout-summary";
 import { workoutTypeName } from "../../core/workout-catalog";

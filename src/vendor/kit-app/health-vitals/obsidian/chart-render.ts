@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.126.0, src/apps/health-vitals/obsidian/chart-render.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.127.0, src/apps/health-vitals/obsidian/chart-render.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { ChartGeometry } from "../core/chart-geometry";
 import type { AxisVM, OverlayVM, SleepStagesVM } from "../core/view-model";
 import { formatDuration } from "../core/format";

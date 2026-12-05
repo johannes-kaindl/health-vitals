@@ -4,14 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin's code moved into [obsidian-kit](https://git.jkaindl.de/jkaindl/obsidian-kit) as the app `health-vitals`; this repository keeps `main.ts`, which mounts it. Behaviour, commands, settings, cached data and the command line actions are unchanged.
+- Kit pins move to obsidian-kit 0.127.0 and code-kit 0.106.0.
+
+## [0.11.0] — 2026-12-05
+
 ### Added
 
 - Commands for Obsidian's command line interface: `health-vitals:status`, `health-vitals:metrics`, `health-vitals:detail`, `health-vitals:workouts` read the imported data (every list is cut to a limit, the status shows counts and dates and no measured value); `health-vitals:daily-write` adds the health values of a day to that day's daily note, with `dry-run`. See "Command line" in the README.
 
 ### Changed
 
-- The plugin's code moved into [obsidian-kit](https://git.jkaindl.de/jkaindl/obsidian-kit) as the app `health-vitals`; this repository keeps `main.ts`, which mounts it. Behaviour, commands, settings, cached data and the command line actions are unchanged.
-- Kit pins move to obsidian-kit 0.126.0 plus the app commit and code-kit 0.105.0. One effect on the command line (`cli-actions`): a failed answer that claims a write but names no path now reports the effect as `unknown`.
+- Kit pins move to obsidian-kit 0.126.0 and code-kit 0.105.0.
 
 ## [0.10.0] — 2026-12-02
 

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.126.0, src/apps/health-vitals/index.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.127.0, src/apps/health-vitals/index.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Health Vitals als App im Kit (Welle 42): Apple-Health-Exporte streamend einlesen, zu Tageswerten verdichten und im Vault ansehen — Dashboard (Übersicht, Detail, Workouts), Codeblock `health-vitals`, Befehl für die Daily Note und Aktionen am Obsidian-CLI.
  *  Das Plugin im Repo trägt nur Manifest, `main.ts` (Klasse `extends Plugin`, ruft `mountHealthVitals`), `styles.css` (`HEALTH_VITALS_CSS` aus `./styles`, `HUB_CSS`, `COLLAPSIBLE_CSS`) und Doku.
  *  Braucht das npm-Paket `fflate` im Plugin (Entpacken von `Export.zip`). Kein Export über das Haupt-Barrel; vendort wird `src/apps/health-vitals/` nach `src/vendor/kit-app/health-vitals/`. */
