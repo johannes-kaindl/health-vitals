@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-06
+
 ### Changed
 
 - The plugin's code moved into [obsidian-kit](https://git.jkaindl.de/jkaindl/obsidian-kit) as the app `health-vitals`; this repository keeps `main.ts`, which mounts it. Behaviour, commands, settings, cached data and the command line actions are unchanged.
