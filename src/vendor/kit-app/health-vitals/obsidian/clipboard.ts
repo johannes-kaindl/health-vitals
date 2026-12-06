@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.135.0, src/apps/health-vitals/obsidian/clipboard.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/health-vitals/obsidian/clipboard.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /**
  * Quittung am Knopf. `copyToClipboard` selbst steht seit Kit 0.27.0 in
  * `vendor/kit-obsidian/clipboard.ts` — hier bleibt nur `flashCopied`, das im Kit

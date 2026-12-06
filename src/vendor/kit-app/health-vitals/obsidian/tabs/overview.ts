@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.135.0, src/apps/health-vitals/obsidian/tabs/overview.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/health-vitals/obsidian/tabs/overview.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { setIcon } from "obsidian";
 import type { HealthCache } from "../../core/types";
 import { buildActivityVM, buildOverviewVM, type TileVM } from "../../core/view-model";

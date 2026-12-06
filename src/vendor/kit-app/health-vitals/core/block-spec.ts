@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.135.0, src/apps/health-vitals/core/block-spec.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/health-vitals/core/block-spec.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { parseBlockLines } from "../../../kit/block-lines";
 import type { Granularity, RangeKey } from "./rollup";
 import type { HealthCache } from "./types";

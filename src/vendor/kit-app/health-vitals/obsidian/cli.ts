@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.135.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The plugin's actions at the Obsidian CLI (`health-vitals:<name>`), under the contract of the kit (`cli-actions`).
 // Each action translates parameters into the call the surface makes and the result into an answer; the work itself is in
 // `core/` and `daily-note.ts`. The answers are English, carry numbers instead of formatted text and do not go through the

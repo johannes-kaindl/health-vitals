@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.135.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.136.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { WorkspaceLeaf, Notice, normalizePath, type Plugin } from "obsidian";
 import type { HealthCache } from "../core/types";
 import { METRIC_SLEEP_ASLEEP } from "../core/sleep-session";

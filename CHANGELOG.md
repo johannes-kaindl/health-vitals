@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - The plugin's code moved into [obsidian-kit](https://git.jkaindl.de/jkaindl/obsidian-kit) as the app `health-vitals`; this repository keeps `main.ts`, which mounts it. Behaviour, commands, settings, cached data and the command line actions are unchanged.
-- Kit pins move to obsidian-kit 0.135.0 and code-kit 0.115.0.
+- Kit pins move to obsidian-kit 0.136.0 and code-kit 0.115.0.
 - The settings page now opens with a help line and uses the shared settings overview; no keys change and nothing needs migrating.
 
 ## [0.11.0] — 2026-12-05
