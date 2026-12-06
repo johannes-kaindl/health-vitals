@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.127.0, src/apps/health-vitals/core/serialize.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.135.0, src/apps/health-vitals/core/serialize.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /**
  * Serialisierung von Kopf + Zeilen in die beiden Exportformate.
  * Der Markdown-Teil kommt aus code-kit `markdown-table` (vorher eigene Kopie, ursprünglich aus

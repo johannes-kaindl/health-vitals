@@ -10,6 +10,8 @@ const SOURCES = [
   ["src/vendor/kit-obsidian/hub.ts", "HUB_CSS"],
   ["src/vendor/kit-obsidian/collapsible.ts", "COLLAPSIBLE_CSS"],
   ["src/vendor/kit-obsidian/setting-body-host.ts", "SETTING_BODY_HOST_CSS"],
+  ["src/vendor/kit-obsidian/status-indicator.ts", "STATUS_INDICATOR_CSS"],
+  ["src/vendor/kit-obsidian/settings-overview.ts", "SETTINGS_OVERVIEW_CSS"],
   ["src/vendor/kit-app/health-vitals/styles.ts", "HEALTH_VITALS_CSS"],
 ];
 

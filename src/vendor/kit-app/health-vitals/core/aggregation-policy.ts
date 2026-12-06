@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.127.0, src/apps/health-vitals/core/aggregation-policy.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.135.0, src/apps/health-vitals/core/aggregation-policy.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 export type Policy = "sum" | "measure" | "duration";
 
 // Kumulative Mengen → Tages-Summe. Alles andere Quantity → measure (min/max/avg).

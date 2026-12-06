@@ -1,7 +1,7 @@
-// vendored from obsidian-kit@0.127.0, src/apps/health-vitals/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.135.0, src/apps/health-vitals/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Deklarativer Einstellungs-Tab (Floor 1.15.1): der Host zeichnet aus `getSettingDefinitions()`.
 import { PluginSettingTab, type App, type Plugin, type SettingDefinitionItem } from "obsidian";
-import { helpSettingDefinitionFor } from "../../../kit-obsidian/help-setting";
+import { installSettingsOverviewRefresh, settingsOverviewDefinitions, type SettingsArea } from "../../../kit-obsidian/settings-overview";
 import { debounced } from "../../../kit/debounce";
 import { exportFormatLabel, getLang, t } from "../strings";
 import type { DashboardHost } from "./dashboard-view";
@@ -22,26 +22,34 @@ export class HealthVitalsSettingTab extends PluginSettingTab {
 
   constructor(app: App, plugin: Plugin, private readonly host: SettingsHost) {
     super(app, plugin);
+    installSettingsOverviewRefresh(this, () => this.areas());
+  }
+
+  /** Beide Zeilen sind Ablage; ein einziger Bereich trägt keine Überschrift (Kit-Übersicht). */
+  private areas(): SettingsArea[] {
+    return [{
+      kind: "storage",
+      items: [
+        {
+          name: t("settings.exportFolder.name"),
+          desc: t("settings.exportFolder.desc"),
+          control: { type: "folder", key: "exportFolder", placeholder: "/" },
+        },
+        {
+          name: t("settings.exportFormat.name"),
+          desc: t("settings.exportFormat.desc"),
+          control: {
+            type: "dropdown", key: "exportFormat",
+            options: { md: exportFormatLabel("md"), csv: exportFormatLabel("csv") },
+          },
+        },
+      ],
+    }];
   }
 
   getSettingDefinitions(): SettingDefinitionItem<Key>[] {
-    return [
-      // UI-STANDARD §8 „Hilfe-Zeile": immer das erste Element.
-      helpSettingDefinitionFor({ repo: "health-vitals", lang: getLang() }),
-      {
-        name: t("settings.exportFolder.name"),
-        desc: t("settings.exportFolder.desc"),
-        control: { type: "folder", key: "exportFolder", placeholder: "/" },
-      },
-      {
-        name: t("settings.exportFormat.name"),
-        desc: t("settings.exportFormat.desc"),
-        control: {
-          type: "dropdown", key: "exportFormat",
-          options: { md: exportFormatLabel("md"), csv: exportFormatLabel("csv") },
-        },
-      },
-    ];
+    // UI-STANDARD §8 „Hilfe-Zeile": immer das erste Element, die Übersicht setzt sie vor die Bereiche.
+    return settingsOverviewDefinitions({ help: { repo: "health-vitals" }, areas: this.areas(), lang: getLang() }) as SettingDefinitionItem<Key>[];
   }
 
   getControlValue(key: string): unknown {

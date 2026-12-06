@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.127.0, src/apps/health-vitals/obsidian/file-picker.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.135.0, src/apps/health-vitals/obsidian/file-picker.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /**
  * Öffnet den nativen Datei-Dialog und liefert die gewählte Datei.
  *

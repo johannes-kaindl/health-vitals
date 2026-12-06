@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.127.0"
+      "ref": "0.135.0"
     },
     "code-kit": {
-      "ref": "0.106.0"
+      "ref": "0.115.0"
     }
   },
   "targets": [
@@ -69,7 +69,10 @@
         "plugin-language",
         "vault-folder",
         "setting-body-host",
-        "cli-actions"
+        "cli-actions",
+        "settings-overview",
+        "settings_walker",
+        "status-indicator"
       ],
       "rewrite": [
         [
