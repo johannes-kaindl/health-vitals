@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/health-vitals/core/sleep-session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.143.0, src/apps/health-vitals/core/sleep-session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Schlaf ist die einzige Metrik, die sich nicht durch Aufaddieren ihrer Records
 // aggregieren lässt. Apple exportiert für dieselbe Nacht mehrfach dieselbe Zeit:
 //

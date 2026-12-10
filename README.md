@@ -120,6 +120,8 @@ The plugin adds commands to Obsidian's command line interface (it has to be swit
 | `health-vitals:metrics` | `category=` (`activity`, `heart`, `body`, `sleep`, `nutrition`, `other`), `favorites`, `limit=` (default 20, at most 1000) | Reads: the metrics with their headline value over the whole period, favorites first |
 | `health-vitals:detail` | `metric=` (required, identifier or short form such as `StepCount`), `range=` (`1M`, `3M`, `1Y`, `all`; default `3M`), `limit=` (rows, default 14, at most 1000) | Reads: the figures of one metric and the newest rows of its value table |
 | `health-vitals:workouts` | `limit=` (workouts, default 10), `months=` (monthly sums, default 6); both at most 1000 | Reads: the newest workouts and monthly sums |
+| `health-vitals:activity` | `limit=` (days, default 14, at most 1000) | Reads: the activity rings of the newest days (move, exercise, stand, each with the goal of that day) |
+| `health-vitals:sleep-stages` | `range=` (`1M`, `3M`, `1Y`, `all`; default `3M`), `limit=` (rows, default 14, at most 1000) | Reads: average minutes per night of each sleep stage over the range |
 | `health-vitals:daily-write` | exactly one of `path=`, `file=` (the daily note of the day); `day=<YYYY-MM-DD>` (default today); `dry-run` | Adds the missing `health_*` fields of that day to the frontmatter of the daily note |
 
 The answers carry your health data: whatever calls these commands (a terminal, a script, an agent) sees it and may keep it in a log. Every list is cut to a limit for that reason. The import has no command: the plugin reads an export only through the file dialog.

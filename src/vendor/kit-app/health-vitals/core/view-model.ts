@@ -1,5 +1,5 @@
-// vendored from obsidian-kit@0.136.0, src/apps/health-vitals/core/view-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
-import type { HealthCache } from "./types";
+// vendored from obsidian-kit@0.143.0, src/apps/health-vitals/core/view-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+import type { ActivityDay, HealthCache } from "./types";
 import { describeMetric, type Category } from "./metric-catalog";
 import { resolveRange, rollupDaily, type RangeKey, type RollupPoint, type Granularity } from "./rollup";
 import { buildChartGeometry, buildOverlayGeometry, buildStackGeometry, type ChartDims, type ChartGeometry, type OverlayGeometry, type StackGeometry } from "./chart-geometry";
@@ -317,6 +317,10 @@ export interface ActivityVM {
 /** Die Zahl der jüngsten Tage mit Ringen, über die die Zielerreichung zählt. */
 export const ACTIVITY_WINDOW = 30;
 
+/** A day counts as reached when all three rings met their goal of that day. */
+export const allRingsClosed = (a: ActivityDay): boolean =>
+  a.moveKcal >= a.moveGoalKcal && a.exerciseMin >= a.exerciseGoalMin && a.standHours >= a.standGoalHours;
+
 function ring(id: RingId, label: string, value: number, goal: number, unit: string): RingVM {
   const ratio = goal > 0 ? value / goal : 0;
   return {
@@ -339,7 +343,7 @@ export function buildActivityVM(cache: HealthCache): ActivityVM | null {
   const window = days.slice(-ACTIVITY_WINDOW);
   const reachedDays = window.filter((d) => {
     const x = cache.activity![d];
-    return x !== undefined && x.moveKcal >= x.moveGoalKcal && x.exerciseMin >= x.exerciseGoalMin && x.standHours >= x.standGoalHours;
+    return x !== undefined && allRingsClosed(x);
   }).length;
   return {
     day: latest,

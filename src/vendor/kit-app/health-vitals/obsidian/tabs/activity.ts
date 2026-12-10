@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/health-vitals/obsidian/tabs/activity.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.143.0, src/apps/health-vitals/obsidian/tabs/activity.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { ActivityVM, RingVM } from "../../core/view-model";
 import { t } from "../../../../kit/i18n";
 

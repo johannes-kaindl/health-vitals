@@ -1,19 +1,20 @@
-// vendored from obsidian-kit@0.136.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.143.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The plugin's actions at the Obsidian CLI (`health-vitals:<name>`), under the contract of the kit (`cli-actions`).
 // Each action translates parameters into the call the surface makes and the result into an answer; the work itself is in
 // `core/` and `daily-note.ts`. The answers are English, carry numbers instead of formatted text and do not go through the
 // plugin's i18n. They hold health data: every list is cut to a limit, and the status shows no measured value.
-import type { App, TFile } from "obsidian";
+import type { App } from "obsidian";
 import { describeMetric, type Category } from "../core/metric-catalog";
 import { resolveMetricId } from "../core/block-spec";
 import { resolveRange, type RangeKey } from "../core/rollup";
 import { computeStats, headlineValue, type SeriesStats } from "../core/series-stats";
+import { rollupSleepStages, STAGE_ORDER } from "../core/sleep-stages";
 import type { HealthCache, Policy } from "../core/types";
-import { buildDetailVM, buildOverviewVM, CATEGORY_ORDER } from "../core/view-model";
+import { allRingsClosed, buildDetailVM, buildOverviewVM, CATEGORY_ORDER } from "../core/view-model";
 import { summarizeWorkouts } from "../core/workout-summary";
 import { CliActionError, cliNumberParam, cliStateText, type CliOutcome } from "../../../kit/cli-contract";
 import { localDate } from "../../../kit/local-stamp";
-import type { CliAction, CliCall } from "../../../kit-obsidian/cli-actions";
+import { cliTargetNote, type CliAction, type CliCall } from "../../../kit-obsidian/cli-actions";
 import { dailyNotePath } from "../../../kit-obsidian/daily-notes";
 import type { CacheRead } from "./codeblock";
 import { dailyConfig, previewDailyValues, writeDailyValues } from "./daily-note";
@@ -192,6 +193,56 @@ async function listWorkouts(host: CliHost, call: CliCall): Promise<CliOutcome> {
   };
 }
 
+async function listActivity(host: CliHost, call: CliCall): Promise<CliOutcome> {
+  const limit = limitOf(call, "limit", ROWS_LIMIT);
+  const cache = await importedData(host);
+  const all = Object.entries(cache.activity ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  if (all.length === 0) {
+    throw new CliActionError("not-found", "the imported data holds no activity rings", "The export carries them only with an Apple Watch; import a newer export in the dashboard.");
+  }
+  const days = all.slice(-limit).map(([day, a]) => ({
+    day,
+    move_kcal: round3(a.moveKcal), move_goal_kcal: round3(a.moveGoalKcal),
+    exercise_min: round3(a.exerciseMin), exercise_goal_min: round3(a.exerciseGoalMin),
+    stand_hours: round3(a.standHours), stand_goal_hours: round3(a.standGoalHours),
+    all_reached: allRingsClosed(a),
+  }));
+  const reached = days.filter((d) => d.all_reached).length;
+  return {
+    summary: `The newest ${shown(days.length, all.length, "day")} with activity rings; all three goals reached on ${reached} of them.`,
+    details: days.map((d) => `${d.day}: move ${d.move_kcal}/${d.move_goal_kcal} kcal, exercise ${d.exercise_min}/${d.exercise_goal_min} min, stand ${d.stand_hours}/${d.stand_goal_hours} h`),
+    effect: "none",
+    data: { total: all.length, shown: days.length, all_reached_days: reached, days },
+  };
+}
+
+async function showSleepStages(host: CliHost, call: CliCall): Promise<CliOutcome> {
+  const range = rangeOf(call.values.range);
+  const limit = limitOf(call, "limit", ROWS_LIMIT);
+  const cache = await importedData(host);
+  if (!cache.sleepStages || !cache.dateRange) {
+    throw new CliActionError("not-found", "the imported data holds no sleep stages", "Import an export with sleep records in the dashboard.");
+  }
+  const window = resolveRange(range, cache.dateRange);
+  const rollup = rollupSleepStages(cache.sleepStages, window);
+  const rows = rollup.points.slice(-limit).map((p) => ({
+    period: p.key,
+    nights: p.nights,
+    ...Object.fromEntries(STAGE_ORDER.map((s) => [`${s}_min`, round3(p.stages[s])])),
+    awake_min: round3(p.awakeAvg),
+  }));
+  return {
+    summary: `Sleep stages, range ${range} (${window.from} to ${window.to}, by ${window.granularity}): the newest ${shown(rows.length, rollup.points.length, "row")}, minutes per night on average.`,
+    details: rows.map((r) => Object.entries(r).map(([k, v]) => `${k}=${String(v)}`).join("  ")),
+    effect: "none",
+    data: {
+      range, from: window.from, to: window.to, granularity: window.granularity,
+      nights: rollup.nights, unspecified_only_share: round3(rollup.unspecifiedShare),
+      rows_total: rollup.points.length, rows_shown: rows.length, rows,
+    },
+  };
+}
+
 /** `day=` as a moment of that local day (noon, so that no change of the clock moves it); without it, now. */
 function dayOf(value: string | undefined): Date {
   if (value === undefined) return new Date();
@@ -201,11 +252,6 @@ function dayOf(value: string | undefined): Date {
     if (localDate(date) === value) return date;
   }
   throw new CliActionError("usage", `"${value}" is not a day`, "day= is a date of the calendar, YYYY-MM-DD.");
-}
-
-function noteOf(call: CliCall): TFile {
-  if (call.target?.kind !== "file") throw new CliActionError("usage", "this action needs one note", "Give path= or file=.");
-  return call.target.file;
 }
 
 const noValues = (day: string): CliActionError =>
@@ -220,7 +266,7 @@ const fields = (n: number): string => `${n} health field${n === 1 ? "" : "s"}`;
 async function plannedDaily(host: CliHost, call: CliCall): Promise<{ date: Date; day: string; cache: HealthCache; outcome: CliOutcome }> {
   const date = dayOf(call.values.day);
   const day = localDate(date);
-  const note = noteOf(call);
+  const note = cliTargetNote(call);
   const expected = dailyNotePath(dailyConfig(call.app), date);
   if (note.path !== expected) {
     throw new CliActionError("usage", `${note.path} is not the daily note of ${day}`, `The daily note of that day is ${expected} (core plugin "Daily notes"); name it, or give the day= it belongs to.`);
@@ -295,6 +341,23 @@ export function healthCliActions(host: CliHost): CliAction[] {
         { name: "months", value: "<n>", description: `Most months, the newest ones (default ${MONTHS_LIMIT}, at most ${MAX_LIMIT}).` },
       ],
       run: (call) => listWorkouts(host, call),
+    },
+    {
+      name: "activity",
+      description: "List the activity rings of the newest days: move, exercise and stand with the goal of that day. Personal data; cut to limit=.",
+      writes: false,
+      params: [{ name: "limit", value: "<n>", description: `Most days, the newest ones (default ${ROWS_LIMIT}, at most ${MAX_LIMIT}).` }],
+      run: (call) => listActivity(host, call),
+    },
+    {
+      name: "sleep-stages",
+      description: "Show the sleep stages over a range: average minutes per night of deep, core, REM, unspecified and awake. Personal data; cut to limit=.",
+      writes: false,
+      params: [
+        { name: "range", value: "<range>", description: `The range, ending at the newest imported day: ${RANGES.join(", ")} (default 3M).` },
+        { name: "limit", value: "<n>", description: `Most rows, the newest ones (default ${ROWS_LIMIT}, at most ${MAX_LIMIT}).` },
+      ],
+      run: (call) => showSleepStages(host, call),
     },
     {
       name: "daily-write",

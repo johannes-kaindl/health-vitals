@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Two read-only command line actions: `health-vitals:activity` (activity rings per day) and `health-vitals:sleep-stages` (average minutes per sleep stage).
+
 ## [0.12.0] — 2026-12-06
 
 ### Changed

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Erzeugt styles.css aus den vendorten CSS-Konstanten: erst die Kit-Bausteine, die die App zeichnet (HUB_CSS, COLLAPSIBLE_CSS) oder die das Release 0.11.0 mitgeliefert hat (SETTING_BODY_HOST_CSS), danach die eigenen Regeln der App (HEALTH_VITALS_CSS). Das Kit injiziert kein CSS.
+// Erzeugt styles.css aus den vendorten CSS-Konstanten: erst die Kit-Bausteine, die die App zeichnet (HUB_CSS, COLLAPSIBLE_CSS), danach die eigenen Regeln der App (HEALTH_VITALS_CSS). Das Kit injiziert kein CSS.
 // Aufruf: `npm run styles` (nach jedem Neu-Vendoring); `tests/wiring.test.ts` vergleicht styles.css damit. Die Konstanten sind reine Literale (Kit-Wächter), deshalb genügt der Text zwischen den Backticks.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -9,7 +9,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCES = [
   ["src/vendor/kit-obsidian/hub.ts", "HUB_CSS"],
   ["src/vendor/kit-obsidian/collapsible.ts", "COLLAPSIBLE_CSS"],
-  ["src/vendor/kit-obsidian/setting-body-host.ts", "SETTING_BODY_HOST_CSS"],
   ["src/vendor/kit-obsidian/status-indicator.ts", "STATUS_INDICATOR_CSS"],
   ["src/vendor/kit-obsidian/settings-overview.ts", "SETTINGS_OVERVIEW_CSS"],
   ["src/vendor/kit-app/health-vitals/styles.ts", "HEALTH_VITALS_CSS"],

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.136.0, src/apps/health-vitals/obsidian/import-controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.143.0, src/apps/health-vitals/obsidian/import-controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { aggregateStream, ImportAbortedError } from "../core/pipeline";
 import {
   IDLE, started, progressed, phaseChanged, finished, aborted, failed, canAbort,
