@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.143.0, src/apps/health-vitals/obsidian/codeblock.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/health-vitals/obsidian/codeblock.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { MarkdownRenderChild, type Plugin } from "obsidian";
 import { parseBlockSpec, resolveMetricId, type BlockProblem } from "../core/block-spec";
 import type { HealthCache } from "../core/types";

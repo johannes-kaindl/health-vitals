@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.143.0, src/apps/health-vitals/core/chart-geometry.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/health-vitals/core/chart-geometry.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { RollupPoint, Granularity } from "./rollup";
 import type { ChartKind } from "./metric-catalog";
 import { STAGE_ORDER, type StageKey, type StagePoint } from "./sleep-stages";

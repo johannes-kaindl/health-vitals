@@ -1,11 +1,11 @@
 {
   "source": "obsidian-kit",
-  "version": "0.143.0",
-  "sha": "b548205",
-  "code_kit_version": "0.119.0",
+  "version": "0.145.0",
+  "sha": "1ed11c0",
+  "code_kit_version": "0.120.0",
   "vendored": "vault-path.ts",
   "note": "Verbatim snapshot aus ZWEI Quellen (obsidian-kit + code-kit); welche Datei woher stammt, sagt ihr eigener Kopf. Never hand-edit. Re-vendor via tools/sync-kit.sh. version/sha gelten AUSSCHLIESSLICH fuer die unter \"vendored\" gelisteten Dateien. kit-obsidian/ siehe dessen VENDOR.json.",
-  "code_kit_sha": "aa0394b",
+  "code_kit_sha": "c4a9c51",
   "code_kit_vendored": "block-lines.ts, cooperative-yield.ts, filename-template.ts, i18n.ts, local-stamp.ts, markdown-table.ts, merge-missing.ts, num.ts, run-state.ts, settings_schema.ts, debounce.ts, is-record.ts, ensure-dir.ts, error-message.ts, fold-case.ts, cli-contract.ts, clipboard.ts, macrotask-pause.ts",
   "license": "AGPL-3.0-or-later"
 }

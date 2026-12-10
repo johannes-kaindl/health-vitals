@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.143.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The plugin's actions at the Obsidian CLI (`health-vitals:<name>`), under the contract of the kit (`cli-actions`).
 // Each action translates parameters into the call the surface makes and the result into an answer; the work itself is in
 // `core/` and `daily-note.ts`. The answers are English, carry numbers instead of formatted text and do not go through the
@@ -49,7 +49,7 @@ export function cacheFacts(read: CacheRead): Record<string, unknown> {
     metric_count: Object.keys(cache.metrics ?? {}).length,
     workout_count: cache.workouts?.length ?? 0,
     has_activity_rings: cache.activity !== undefined,
-    has_sleep_stages: cache.sleepStages !== undefined,
+    has_sleep_stages: Object.keys(cache.sleepStages ?? {}).length > 0,
   };
 }
 
@@ -220,7 +220,7 @@ async function showSleepStages(host: CliHost, call: CliCall): Promise<CliOutcome
   const range = rangeOf(call.values.range);
   const limit = limitOf(call, "limit", ROWS_LIMIT);
   const cache = await importedData(host);
-  if (!cache.sleepStages || !cache.dateRange) {
+  if (Object.keys(cache.sleepStages ?? {}).length === 0 || !cache.sleepStages || !cache.dateRange) {
     throw new CliActionError("not-found", "the imported data holds no sleep stages", "Import an export with sleep records in the dashboard.");
   }
   const window = resolveRange(range, cache.dateRange);

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.143.0, src/apps/health-vitals/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.145.0, src/apps/health-vitals/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { Policy } from "./aggregation-policy";
 export type { Policy };
 

@@ -1,7 +1,7 @@
 {
   "source": "obsidian-kit",
-  "version": "0.143.0",
-  "sha": "b548205",
+  "version": "0.145.0",
+  "sha": "1ed11c0",
   "vendored": "clipboard.ts, collapsible.ts, daily-notes.ts, folder-suggest.ts, help-setting.ts, hub.ts, moment.ts, plugin-language.ts, vault-folder.ts, setting-body-host.ts, cli-actions.ts, settings-overview.ts, settings_walker.ts, status-indicator.ts",
   "note": "Verbatim snapshot. Never hand-edit. Re-vendor via tools/sync-kit.sh. version/sha gelten AUSSCHLIESSLICH fuer die unter \"vendored\" gelisteten Dateien. EINE mechanische Abweichung von verbatim: kit-interne Importe ../pure/ -> ../kit/ (Vendor-Layout) in clipboard.ts; bei jedem Re-Vendor reproduzieren, sonst darf nichts abweichen.",
   "license": "AGPL-3.0-or-later"

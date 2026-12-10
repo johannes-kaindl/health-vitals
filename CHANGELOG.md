@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.13.1] — 2026-12-10
+
+### Fixed
+
+- `health-vitals:sleep-stages` reports `not-found` when the imported data holds no sleep records, instead of returning zero rows; `has_sleep_stages` in the cache facts is `false` in that case.
+
 ## [0.13.0] — 2026-12-10
 
 ### Added

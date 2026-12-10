@@ -1,7 +1,7 @@
 {
   "source": "obsidian-kit",
-  "version": "0.143.0",
-  "sha": "b548205",
+  "version": "0.145.0",
+  "sha": "1ed11c0",
   "vendored": "index.ts, strings.ts, styles.ts, aggregation-policy.ts, aggregator.ts, apple-date.ts, block-spec.ts, chart-geometry.ts, daily-values.ts, export-path.ts, format.ts, health-parser.ts, import-state.ts, metric-catalog.ts, pipeline.ts, rollup.ts, serialize.ts, series-stats.ts, sleep-session.ts, sleep-stages.ts, types.ts, units.ts, view-model.ts, workout-catalog.ts, workout-summary.ts, xml-tokenizer.ts, app.ts, chart-render.ts, cli.ts, clipboard.ts, codeblock.ts, daily-note.ts, dashboard-view.ts, export-writer.ts, file-picker.ts, health-source.ts, import-controller.ts, settings-tab.ts, activity.ts, detail.ts, import.ts, overview.ts, workouts.ts",
   "license": "AGPL-3.0-or-later"
 }
