@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The plugin's actions at the Obsidian CLI (`health-vitals:<name>`), under the contract of the kit (`cli-actions`).
 // Each action translates parameters into the call the surface makes and the result into an answer; the work itself is in
 // `core/` and `daily-note.ts`. The answers are English, carry numbers instead of formatted text and do not go through the
@@ -23,6 +23,7 @@ import { dailyConfig, previewDailyValues, writeDailyValues } from "./daily-note"
 export interface CliHost {
   readCache(): Promise<CacheRead>;
   getFavorites(): string[];
+  setFavorite(id: string, on: boolean): Promise<void>;
   getExportFolder(): string;
   getExportFormat(): string;
 }
@@ -243,6 +244,22 @@ async function showSleepStages(host: CliHost, call: CliCall): Promise<CliOutcome
   };
 }
 
+/** `favorite`, both halves. A metric the imported data no longer holds can still be removed, under the id it is stored with. */
+async function setFavorite(host: CliHost, call: CliCall, preview: boolean): Promise<CliOutcome> {
+  const wanted = call.values.state?.toLowerCase();
+  if (wanted !== "on" && wanted !== "off") throw new CliActionError("usage", `"${call.values.state}" is neither on nor off`, "state=on or state=off.");
+  const on = wanted === "on";
+  const name = call.values.metric ?? "";
+  const favorites = host.getFavorites();
+  const id = !on && favorites.includes(name) ? name : resolveMetricId(await importedData(host), name);
+  if (id === null) throw new CliActionError("not-found", `the imported data has no metric "${name}"`, "health-vitals:metrics lists the metrics.");
+  const data = { metric: id, favorite: on };
+  if (favorites.includes(id) === on) return { summary: `${id} ${on ? "already is" : "is not"} a favorite.`, effect: "unchanged", data };
+  if (!preview) await host.setFavorite(id, on);
+  const verb = on ? (preview ? "Would add" : "Added") : preview ? "Would remove" : "Removed";
+  return { summary: `${verb} ${id} ${on ? "to" : "from"} the favorites.`, effect: "changed", data };
+}
+
 /** `day=` as a moment of that local day (noon, so that no change of the clock moves it); without it, now. */
 function dayOf(value: string | undefined): Date {
   if (value === undefined) return new Date();
@@ -369,6 +386,19 @@ export function healthCliActions(host: CliHost): CliAction[] {
       params: [{ name: "day", value: "<YYYY-MM-DD>", description: "The day (default today)." }],
       preview: async (call) => (await plannedDaily(host, call)).outcome,
       run: (call) => writeDaily(host, call),
+    },
+    {
+      name: "favorite",
+      description: "Set or remove a metric as a favorite of the dashboard, like the star on its tile. Changes only the settings of the plugin, no note.",
+      writes: true,
+      dryRun: true,
+      stateOnly: true,
+      params: [
+        { name: "metric", value: "<id>", description: "The metric, as identifier or short form (StepCount).", required: true },
+        { name: "state", value: "<on|off>", description: "on makes it a favorite, off removes it.", required: true },
+      ],
+      preview: (call) => setFavorite(host, call, true),
+      run: (call) => setFavorite(host, call, false),
     },
   ];
 }

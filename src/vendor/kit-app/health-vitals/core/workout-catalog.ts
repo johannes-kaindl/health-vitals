@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/health-vitals/core/workout-catalog.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/core/workout-catalog.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Bekannte Apple-Health-Workout-Typen (HKWorkoutActivityType*). Die Anzeigenamen liegen
 // sprachabhängig in apps/health-vitals/strings.ts unter "workout.<id>"; unbekannte → Fallback
 // (Prefix strippen, CamelCase splitten).

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/health-vitals/core/apple-date.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/core/apple-date.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Apple-Health-Zeitstempel: "YYYY-MM-DD HH:MM:SS ±HHMM" (Wanduhrzeit + Offset).
 
 const TS_RE = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) ([+-])(\d{2})(\d{2})$/;

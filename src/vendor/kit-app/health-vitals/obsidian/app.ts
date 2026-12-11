@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { WorkspaceLeaf, Notice, normalizePath, type Plugin } from "obsidian";
 import type { HealthCache } from "../core/types";
 import { METRIC_SLEEP_ASLEEP } from "../core/sleep-session";
@@ -142,6 +142,15 @@ export class HealthVitalsApp implements DashboardHost {
     if (i >= 0) this.data.favorites.splice(i, 1);
     else this.data.favorites.push(id);
     await this.plugin.saveData(this.data);
+  }
+
+  /** Setzt statt umzukehren (der Weg des CLI) und zeichnet offene Dashboards nach, wie es der Stern in der Ansicht tut. */
+  async setFavorite(id: string, on: boolean): Promise<void> {
+    if (this.data.favorites.includes(id) === on) return;
+    await this.toggleFavorite(id);
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_DASHBOARD)) {
+      if (leaf.view instanceof DashboardView) leaf.view.refreshOverview();
+    }
   }
 
   getExportFolder(): string { return this.data.exportFolder; }

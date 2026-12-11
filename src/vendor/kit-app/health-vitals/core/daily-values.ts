@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.145.0, src/apps/health-vitals/core/daily-values.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/core/daily-values.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { DayBucket, HealthCache } from "./types";
 import { METRIC_SLEEP_ASLEEP } from "./sleep-session";
 

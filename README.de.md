@@ -93,6 +93,7 @@ Das Plugin meldet Befehle an der Kommandozeile von Obsidian an (in den allgemein
 | `health-vitals:activity` | `limit=` (Standard 14) | liest: Aktivitätsringe der jüngsten Tage (Bewegen, Trainieren, Stehen, je mit dem Ziel des Tages) |
 | `health-vitals:sleep-stages` | `range=` (`1M`, `3M`, `1Y`, `all`), `limit=` (Standard 14) | liest: durchschnittliche Minuten je Nacht und Schlafphase im Zeitraum |
 | `health-vitals:daily-write` | `path=` oder `file=` (die Daily Note des Tages), `day=<YYYY-MM-DD>`, `dry-run` | ergänzt fehlende `health_*`-Felder dieser Daily Note |
+| `health-vitals:favorite` | `metric=` (Pflicht), `state=on` oder `off` (Pflicht), `dry-run` | setzt oder entfernt einen Favoriten im Dashboard; ändert nur die Einstellungen des Plugins, keine Notiz |
 
 Die Antworten tragen deine Gesundheitsdaten: Wer die Befehle aufruft, sieht sie und kann sie protokollieren. Wie beim Befehl in der App schreibt Obsidian dabei den ganzen Frontmatter-Block neu (Listen in Klammerform werden zu Blocklisten, YAML-Kommentare gehen verloren). Der Import hat keinen Befehl. Beispiel (Werte erfunden):
 

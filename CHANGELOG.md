@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- New Obsidian CLI command `health-vitals:favorite metric=<id> state=on|off` sets or removes a dashboard favorite.
+- The help row in the settings has a new button, “Request a feature”.
+
 ## [0.13.1] — 2026-12-10
 
 ### Fixed

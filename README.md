@@ -123,6 +123,7 @@ The plugin adds commands to Obsidian's command line interface (it has to be swit
 | `health-vitals:activity` | `limit=` (days, default 14, at most 1000) | Reads: the activity rings of the newest days (move, exercise, stand, each with the goal of that day) |
 | `health-vitals:sleep-stages` | `range=` (`1M`, `3M`, `1Y`, `all`; default `3M`), `limit=` (rows, default 14, at most 1000) | Reads: average minutes per night of each sleep stage over the range |
 | `health-vitals:daily-write` | exactly one of `path=`, `file=` (the daily note of the day); `day=<YYYY-MM-DD>` (default today); `dry-run` | Adds the missing `health_*` fields of that day to the frontmatter of the daily note |
+| `health-vitals:favorite` | `metric=` (required), `state=` (`on`, `off`; required), `dry-run` | Sets or removes a metric as a favorite of the dashboard. Changes only the plugin's settings, no note. |
 
 The answers carry your health data: whatever calls these commands (a terminal, a script, an agent) sees it and may keep it in a log. Every list is cut to a limit for that reason. The import has no command: the plugin reads an export only through the file dialog.
 
