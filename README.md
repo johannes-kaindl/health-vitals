@@ -147,7 +147,7 @@ $ obsidian vault=<vault> health-vitals:daily-write path=Other.md day=2026-03-02 
 {"contract":1,"ok":false,"command":"health-vitals:daily-write","error":{"code":"usage","message":"Other.md is not the daily note of 2026-03-02","hint":"The daily note of that day is Daily/2026-03-02.md (core plugin \"Daily notes\"); name it, or give the day= it belongs to."}}
 ```
 
-- `daily-write` only writes the daily note of the day, as the core plugin "Daily notes" names it. It never creates the note and never changes a field that is there; when nothing is missing it answers `unchanged` and does not open the note for writing. As with the command in the app, Obsidian writes the whole frontmatter block anew: your fields keep their values, but a list written as `[a, b]` comes back as a block list and YAML comments are lost.
+- `daily-write` only writes the daily note of the day, as the core plugin "Daily notes" names it. It never creates the note and never changes a field that is there; when nothing is missing it answers `unchanged` and does not open the note for writing. The command in the app writes the same way: only the missing `health_*` lines are added, every other line of the note stays as it is, including lists written as `[a, b]` and YAML comments. A frontmatter block that Obsidian cannot read is left untouched and reported.
 - `status` reads no file. Until the dashboard, a code block or another command has read the imported data since Obsidian started, it shows `cache: not-read`.
 
 ## Configuration

@@ -95,7 +95,7 @@ Das Plugin meldet Befehle an der Kommandozeile von Obsidian an (in den allgemein
 | `health-vitals:daily-write` | `path=` oder `file=` (die Daily Note des Tages), `day=<YYYY-MM-DD>`, `dry-run` | ergänzt fehlende `health_*`-Felder dieser Daily Note |
 | `health-vitals:favorite` | `metric=` (Pflicht), `state=on` oder `off` (Pflicht), `dry-run` | setzt oder entfernt einen Favoriten im Dashboard; ändert nur die Einstellungen des Plugins, keine Notiz |
 
-Die Antworten tragen deine Gesundheitsdaten: Wer die Befehle aufruft, sieht sie und kann sie protokollieren. Wie beim Befehl in der App schreibt Obsidian dabei den ganzen Frontmatter-Block neu (Listen in Klammerform werden zu Blocklisten, YAML-Kommentare gehen verloren). Der Import hat keinen Befehl. Beispiel (Werte erfunden):
+Die Antworten tragen deine Gesundheitsdaten: Wer die Befehle aufruft, sieht sie und kann sie protokollieren. Wie der Befehl in der App ergänzt er nur die fehlenden `health_*`-Zeilen; jede andere Zeile der Notiz bleibt, wie sie ist, auch Listen in Klammerform und YAML-Kommentare. Einen Frontmatter-Block, den Obsidian nicht lesen kann, lässt er stehen und meldet es. Der Import hat keinen Befehl. Beispiel (Werte erfunden):
 
 ```text
 $ obsidian vault=<vault> health-vitals:daily-write path=Daily/2026-03-02.md day=2026-03-02 dry-run format=json
@@ -104,14 +104,14 @@ $ obsidian vault=<vault> health-vitals:daily-write path=Daily/2026-03-02.md day=
 
 ## Konfiguration
 
-Das Plugin hat **keinen Einstellungen-Tab**. Was es sich merkt, stellst du direkt dort ein, wo es wirkt — im Dashboard:
+Der Einstellungs-Tab (*Einstellungen → Health Vitals*) trägt eine Hilfe-Zeile und die zwei Export-Einstellungen; den Rest stellst du direkt dort ein, wo er wirkt — im Dashboard:
 
 | Einstellung | Wo | Bedeutung |
 |---|---|---|
 | Favoriten | Stern auf einer Kachel (Übersicht) | Angepinnte Metriken stehen oben |
 | Aufklapp-Zustand | Kategorie-Gruppen (Übersicht) | Welche Gruppen offen bleiben |
-| Export-Ordner | Detail-Tab, Ordnerfeld mit Autocomplete | Zielordner der Werte-Tabelle |
-| Export-Format | Detail-Tab | `.md` oder `.csv` |
+| Export-Ordner | Einstellungs-Tab oder Detail-Tab (Ordnerfeld mit Autocomplete) | Zielordner der Werte-Tabelle |
+| Export-Format | Einstellungs-Tab oder Detail-Tab | `.md` oder `.csv` |
 
 Gespeichert wird das in der `data.json` im Plugin-Ordner — nicht im Cache, der beim nächsten Import überschrieben wird. Die Sprache der Oberfläche ist bewusst keine Einstellung: sie folgt Obsidian.
 
