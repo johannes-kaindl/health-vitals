@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.149.0"
+      "ref": "0.151.0"
     },
     "code-kit": {
-      "ref": "0.123.0"
+      "ref": "0.124.0"
     }
   },
   "targets": [
@@ -13,7 +13,9 @@
       "source": "obsidian-kit",
       "from": "src/pure",
       "modules": [
-        "vault-path"
+        "vault-path",
+        "frontmatter",
+        "frontmatter-patch"
       ],
       "rewrite": [
         [
@@ -42,7 +44,9 @@
         "ensure-dir",
         "error-message",
         "fold-case",
-        "cli-contract"
+        "cli-contract",
+        "rel-path",
+        "text-window"
       ]
     },
     {
@@ -59,6 +63,10 @@
       "source": "obsidian-kit",
       "from": "src/obsidian",
       "modules": [
+        "clock",
+        "copy-button",
+        "plugin-dir",
+        "sidebar-view",
         "clipboard",
         "collapsible",
         "daily-notes",
@@ -183,7 +191,6 @@
         "app",
         "chart-render",
         "cli",
-        "clipboard",
         "codeblock",
         "daily-note",
         "dashboard-view",

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Die eigenen Regeln der App. Reines Literal: das Plugin erzeugt `styles.css` daraus (zusammen mit `HUB_CSS` und `COLLAPSIBLE_CSS`). Nur Theme-Variablen, Präfix `ah-`; keine Backticks in Kommentaren.
 export const HEALTH_VITALS_CSS = `
 /* Health Vitals — Dashboard. Nur Theme-Variablen, Präfix ah-. */
@@ -197,7 +197,7 @@ export const HEALTH_VITALS_CSS = `
 .ah-export-folder input { flex: 1; min-width: 12ch; }
 .ah-export-label { color: var(--text-muted); font-size: var(--font-ui-small); }
 
-/* Kopier-Quittung: Der Knopf trägt für 800 ms einen anderen Text. Die Mindestbreite ist
+/* Kopier-Quittung: Der Knopf trägt für 1500 ms einen anderen Text (flashCopied des Kits). Die Mindestbreite ist
    großzügiger als das längste Label und verhindert, dass er beim Textwechsel die Breite
    ändert und die Nachbarknöpfe verschiebt — genau in dem Moment, in dem der Blick auf ihm
    liegt. Sie hängt an einer eigenen Klasse statt an .ah-export-row button: In derselben

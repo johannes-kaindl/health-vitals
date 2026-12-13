@@ -1,5 +1,5 @@
-// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
-import { WorkspaceLeaf, Notice, normalizePath, type Plugin } from "obsidian";
+// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+import { Notice, normalizePath, type Plugin } from "obsidian";
 import type { HealthCache } from "../core/types";
 import { METRIC_SLEEP_ASLEEP } from "../core/sleep-session";
 import type { ImportState } from "../core/import-state";
@@ -12,6 +12,8 @@ import { registerHealthBlock, type CacheRead } from "./codeblock";
 import { writeDailyValues } from "./daily-note";
 import { cacheFacts, cliState, healthCliActions } from "./cli";
 import { registerCliActions } from "../../../kit-obsidian/cli-actions";
+import { pluginDir } from "../../../kit-obsidian/plugin-dir";
+import { openMainView } from "../../../kit-obsidian/sidebar-view";
 import { HealthVitalsSettingTab } from "./settings-tab";
 import { t, HEALTH_VITALS_STRINGS } from "../strings";
 import { errorMessage } from "../../../kit/error-message";
@@ -100,6 +102,7 @@ export class HealthVitalsApp implements DashboardHost {
         case "nothing-new": new Notice(t("daily.nothingNew", r.path)); break;
         case "no-note": new Notice(t("daily.noNote", r.path)); break;
         case "no-values": new Notice(t("daily.noValues", r.day)); break;
+        case "unreadable": new Notice(t("daily.unreadable", r.path)); break;
       }
     } catch (err) {
       new Notice(t("daily.failed", errorMessage(err)));
@@ -121,17 +124,9 @@ export class HealthVitalsApp implements DashboardHost {
     });
   }
 
-  /**
-   * Pfad des Caches im eigenen Plugin-Ordner. `manifest.dir` ist der von Obsidian
-   * selbst ermittelte, vault-relative Pfad zum tatsächlichen Plugin-Ordner — der
-   * fällt bei manuellen Installationen (git clone in einen anders benannten Ordner,
-   * manche BRAT-Setups) nicht zwangsläufig mit `plugins/${manifest.id}` zusammen.
-   * Der Fallback greift nur, falls `manifest.dir` einmal fehlen sollte, und baut über
-   * vault.configDir statt eines hartkodierten ".obsidian/..." (obsidianmd/hardcoded-config-path).
-   */
+  /** Pfad des Caches im eigenen Plugin-Ordner (`manifest.dir`, sonst `<configDir>/plugins/<id>`: Kit `pluginDir`). */
   private cachePath(): string {
-    const dir = this.plugin.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.plugin.manifest.id}`;
-    return normalizePath(`${dir}/${CACHE_FILE}`);
+    return normalizePath(`${pluginDir(this.plugin)}/${CACHE_FILE}`);
   }
 
   // --- DashboardHost ---
@@ -227,12 +222,6 @@ export class HealthVitalsApp implements DashboardHost {
   }
 
   private async activateView(): Promise<void> {
-    const { workspace } = this.app;
-    let leaf: WorkspaceLeaf | null = workspace.getLeavesOfType(VIEW_TYPE_DASHBOARD)[0] ?? null;
-    if (!leaf) {
-      leaf = workspace.getLeaf(true);
-      await leaf.setViewState({ type: VIEW_TYPE_DASHBOARD, active: true });
-    }
-    await workspace.revealLeaf(leaf);
+    await openMainView(this.app.workspace, VIEW_TYPE_DASHBOARD);
   }
 }

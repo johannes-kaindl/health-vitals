@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { defineStrings, getLang, setLang, pickLang, t } from "../../kit/i18n";
 export { setLang, getLang, pickLang, t };
 
@@ -83,6 +83,7 @@ export const HEALTH_VITALS_STRINGS_EN: Record<string, string> = {
   "daily.nothingNew": "{0} already has all health values; nothing changed.",
   "daily.written": "Wrote {0} value(s) to {1}.",
   "daily.failed": "Could not write to the daily note: {0}",
+  "daily.unreadable": "The frontmatter of {0} cannot be read; nothing was written. Repair the block first.",
   "export.format.md": "MD",
   "export.format.csv": "CSV",
   "settings.exportFolder.name": "Export folder",
@@ -248,6 +249,7 @@ export const HEALTH_VITALS_STRINGS_DE: Record<string, string> = {
   "daily.nothingNew": "{0} hat schon alle Gesundheitswerte; nichts geändert.",
   "daily.written": "{0} Wert(e) in {1} geschrieben.",
   "daily.failed": "Die Daily Note konnte nicht beschrieben werden: {0}",
+  "daily.unreadable": "Das Frontmatter von {0} lässt sich nicht lesen; nichts geschrieben. Repariere zuerst den Block.",
   "export.format.md": "MD",
   "export.format.csv": "CSV",
   "settings.exportFolder.name": "Export-Ordner",

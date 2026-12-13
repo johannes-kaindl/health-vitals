@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/obsidian/tabs/detail.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/obsidian/tabs/detail.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { Notice } from "obsidian";
 import type { HealthCache } from "../../core/types";
 import type { RangeKey } from "../../core/rollup";
@@ -13,8 +13,8 @@ import { t } from "../../../../kit/i18n";
 import { exportFormatLabel } from "../../strings";
 import { toCsv, toMarkdownTable } from "../../core/serialize";
 import { buildExportName } from "../../core/export-path";
-import { flashCopied } from "../clipboard";
 import { copyToClipboard } from "../../../../kit-obsidian/clipboard";
+import { flashCopied } from "../../../../kit-obsidian/copy-button";
 import { writeExport } from "../export-writer";
 import { FolderSuggest } from "../../../../kit-obsidian/folder-suggest";
 import { errorMessage } from "../../../../kit/error-message";

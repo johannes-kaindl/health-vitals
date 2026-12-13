@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The plugin's actions at the Obsidian CLI (`health-vitals:<name>`), under the contract of the kit (`cli-actions`).
 // Each action translates parameters into the call the surface makes and the result into an answer; the work itself is in
 // `core/` and `daily-note.ts`. The answers are English, carry numbers instead of formatted text and do not go through the
@@ -273,6 +273,8 @@ function dayOf(value: string | undefined): Date {
 
 const noValues = (day: string): CliActionError =>
   new CliActionError("not-found", `the imported data holds no value for ${day}`, "Give another day=, or import a newer export in the dashboard.");
+const unreadable = (path: string): CliActionError =>
+  new CliActionError("refused", `the frontmatter of ${path} cannot be read; nothing was written`, "Repair the block in the note first.");
 const noNote = (path: string): CliActionError =>
   new CliActionError("not-found", `there is no note at ${path}`, "The plugin never creates a daily note; create it first.");
 const upToDate = (path: string, day: string): CliOutcome =>
@@ -292,9 +294,7 @@ async function plannedDaily(host: CliHost, call: CliCall): Promise<{ date: Date;
   const preview = await previewDailyValues(call.app, cache, date);
   if (preview.status === "no-values") throw noValues(preview.day);
   if (preview.status === "no-note") throw noNote(preview.path);
-  if (preview.status === "unreadable") {
-    throw new CliActionError("refused", `the frontmatter of ${preview.path} cannot be read; nothing was written`, "Repair the block in the note first.");
-  }
+  if (preview.status === "unreadable") throw unreadable(preview.path);
   const outcome: CliOutcome = preview.status === "nothing-new"
     ? upToDate(preview.path, day)
     : {
@@ -314,6 +314,7 @@ async function writeDaily(host: CliHost, call: CliCall): Promise<CliOutcome> {
   const result = await writeDailyValues(call.app, cache, date);
   if (result.status === "no-values") throw noValues(result.day);
   if (result.status === "no-note") throw noNote(result.path);
+  if (result.status === "unreadable") throw unreadable(result.path);
   if (result.status === "nothing-new") return upToDate(result.path, day);
   return {
     summary: `Added ${fields(result.keys.length)} of ${day} to the frontmatter of ${result.path}.`,
@@ -379,7 +380,7 @@ export function healthCliActions(host: CliHost): CliAction[] {
     {
       name: "daily-write",
       description: "Add the health values of a day to the frontmatter of that day's daily note: only the plugin's health_* fields that are missing, existing values stay. "
-        + "The note has to exist; as with the command of the app, Obsidian writes the frontmatter block anew.",
+        + "The note has to exist; the other lines of the note stay as they are.",
       writes: true,
       dryRun: true,
       scope: ["path", "file"],

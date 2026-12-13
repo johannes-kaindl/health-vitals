@@ -1,17 +1,18 @@
-// vendored from obsidian-kit@0.149.0, src/apps/health-vitals/obsidian/daily-note.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/obsidian/daily-note.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { getFrontMatterInfo, parseYaml, type App, type TFile } from "obsidian";
 import { dailyValues } from "../core/daily-values";
 import type { HealthCache } from "../core/types";
 import { isRecord } from "../../../kit/is-record";
-import { mergeMissing } from "../../../kit/merge-missing";
 import { localDate } from "../../../kit/local-stamp";
+import { patchFrontmatter } from "../../../kit/frontmatter-patch";
 import { DAILY_NOTES_DEFAULTS, dailyNotePath, readDailyNotesConfig, type DailyNotesConfig } from "../../../kit-obsidian/daily-notes";
 
 export type DailyWriteResult =
   | { status: "written"; path: string; keys: string[] }
   | { status: "nothing-new"; path: string }
   | { status: "no-note"; path: string }
-  | { status: "no-values"; day: string };
+  | { status: "no-values"; day: string }
+  | { status: "unreadable"; path: string };
 
 /** Was ein Schreiben jetzt täte; `unreadable`: das Frontmatter der Notiz lässt sich nicht als Felder lesen. */
 export type DailyPreview =
@@ -41,38 +42,66 @@ function dailyTarget(app: App, cache: HealthCache, now: Date): DailyTarget {
   return file === null ? { status: "no-note", path } : { status: "ready", path, file, values };
 }
 
+type DailyPatch = { status: "ready"; content: string; keys: string[] } | { status: "unreadable" };
+
+/**
+ * Der Notiztext mit den fehlenden Tageswerten, und welche Schlüssel dafür neu sind. „Vorhanden“ heißt: der Schlüssel steht im
+ * Block, egal mit welchem Wert. `patchFrontmatter` hängt nur an und lässt jede andere Zeile byte-gleich — Listen in Klammerform
+ * und YAML-Kommentare der fremden Notiz bleiben, was `processFrontMatter` nicht konnte (es schreibt den Block neu). Eine Notiz
+ * ohne Block bekommt einen. Ein Block, den Obsidian nicht als Felder liest, wird nicht angefasst.
+ */
+function patchDaily(text: string, values: Record<string, number>): DailyPatch {
+  const info = getFrontMatterInfo(text);
+  if (info.exists) {
+    try {
+      const fields: unknown = parseYaml(info.frontmatter);
+      if (fields !== null && fields !== undefined && !isRecord(fields)) return { status: "unreadable" };
+    } catch {
+      return { status: "unreadable" };
+    }
+  }
+  let content = text;
+  const keys: string[] = [];
+  for (const [key, value] of Object.entries(values)) {
+    // Ein Schlüssel je Aufruf: so steht fest, welche neu sind.
+    const patched = patchFrontmatter(content, { ensure: { [key]: value }, create: true });
+    if (!patched.ok) return { status: "unreadable" };
+    if (patched.changed) keys.push(key);
+    content = patched.content;
+  }
+  return { status: "ready", content, keys };
+}
+
 /**
  * Schreibt die Tageswerte des Caches in die Daily Note von `now`. Legt keine Notiz an, fasst nur
- * die eigenen `health_*`-Felder an und lässt vorhandene Werte stehen (`processFrontMatter`
- * schreibt das Frontmatter, nicht den Text darunter).
+ * die eigenen `health_*`-Felder an und lässt vorhandene Werte und den Rest der Notiz stehen ({@link patchDaily}).
+ * Steht nichts zu schreiben an, wird die Notiz nicht geschrieben.
  */
 export async function writeDailyValues(app: App, cache: HealthCache, now: Date): Promise<DailyWriteResult> {
   const target = dailyTarget(app, cache, now);
   if (target.status !== "ready") return target;
   const { path, file, values } = target;
-  let keys: string[] = [];
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-    keys = mergeMissing(fm, values);
+  const planned = patchDaily(await app.vault.read(file), values);
+  if (planned.status === "unreadable") return { status: "unreadable", path };
+  if (planned.keys.length === 0) return { status: "nothing-new", path };
+  // Gerechnet wird auf dem Text, den `process` liefert: zwischen Lesen und Schreiben kann die Notiz sich geändert haben.
+  let done = planned as DailyPatch;
+  await app.vault.process(file, (text) => {
+    done = patchDaily(text, values);
+    return done.status === "ready" ? done.content : text;
   });
-  return keys.length > 0 ? { status: "written", path, keys } : { status: "nothing-new", path };
+  if (done.status === "unreadable") return { status: "unreadable", path };
+  return done.keys.length > 0 ? { status: "written", path, keys: done.keys } : { status: "nothing-new", path };
 }
 
-/** Was {@link writeDailyValues} jetzt täte; liest nur. Dieselbe Entscheidung (`mergeMissing`), auf einer Kopie der Felder. */
+/** Was {@link writeDailyValues} jetzt täte; liest nur. */
 export async function previewDailyValues(app: App, cache: HealthCache, now: Date): Promise<DailyPreview> {
   const target = dailyTarget(app, cache, now);
   if (target.status !== "ready") return target;
   const { path, file, values } = target;
-  const info = getFrontMatterInfo(await app.vault.read(file));
-  let fields: unknown = null;
-  if (info.exists) {
-    try {
-      fields = parseYaml(info.frontmatter);
-    } catch {
-      return { status: "unreadable", path };
-    }
-  }
-  if (fields !== null && fields !== undefined && !isRecord(fields)) return { status: "unreadable", path };
-  const keys = mergeMissing({ ...(isRecord(fields) ? fields : {}) }, values);
+  const planned = patchDaily(await app.vault.read(file), values);
+  if (planned.status === "unreadable") return { status: "unreadable", path };
+  const { keys } = planned;
   if (keys.length === 0) return { status: "nothing-new", path };
   return { status: "written", path, keys, values: Object.fromEntries(keys.map((k) => [k, values[k] ?? 0])) };
 }

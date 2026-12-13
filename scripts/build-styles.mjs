@@ -11,6 +11,7 @@ const SOURCES = [
   ["src/vendor/kit-obsidian/collapsible.ts", "COLLAPSIBLE_CSS"],
   ["src/vendor/kit-obsidian/status-indicator.ts", "STATUS_INDICATOR_CSS"],
   ["src/vendor/kit-obsidian/settings-overview.ts", "SETTINGS_OVERVIEW_CSS"],
+  ["src/vendor/kit-obsidian/copy-button.ts", "COPY_BUTTON_CSS"],
   ["src/vendor/kit-app/health-vitals/styles.ts", "HEALTH_VITALS_CSS"],
 ];
 
