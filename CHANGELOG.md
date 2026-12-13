@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.14.1] — 2026-12-13
+
 ### Fixed
 
 - Writing daily values (command and CLI) now only adds the missing health fields: your YAML comments and inline lists in the daily note stay as they are.
