@@ -76,9 +76,9 @@ import {
   pollUntil,
   requireVisible,
   schliesseEinstellungen,
-} from "../../../tools/obsidian-cdp/cdp.js";
-import { createBilanz, parseArgs, runDriver } from "../../../tools/obsidian-cdp/bilanz.js";
-import { buildVault, requireEigenerBuild, stagingVaultDir } from "../../../tools/obsidian-cdp/vault.js";
+} from "../../tools/obsidian-cdp/cdp.js";
+import { createBilanz, parseArgs, runDriver } from "../../tools/obsidian-cdp/bilanz.js";
+import { buildVault, requireEigenerBuild, stagingVaultDir } from "../../tools/obsidian-cdp/vault.js";
 
 const PLUGIN_ID = "health-vitals";
 /** `VIEW_TYPE_DASHBOARD` aus src/vendor/kit-app/health-vitals/obsidian/dashboard-view.ts — historisch, bleibt (PROF-OBS-11). */
