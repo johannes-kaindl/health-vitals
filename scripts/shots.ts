@@ -50,7 +50,7 @@ import {
   closeExtraLeaves,
   pollUntil,
   setAppConfig,
-} from "../../tools/obsidian-cdp/cdp.js";
+} from "../../../tools/obsidian-cdp/cdp.js";
 import {
   boxAround,
   boxOf,
@@ -59,8 +59,8 @@ import {
   withMetrics,
   writeShot,
   type Rect,
-} from "../../tools/obsidian-cdp/shot.js";
-import { buildVault, stagingVaultDir } from "../../tools/obsidian-cdp/vault.js";
+} from "../../../tools/obsidian-cdp/shot.js";
+import { buildVault, stagingVaultDir } from "../../../tools/obsidian-cdp/vault.js";
 
 const PLUGIN_ID = "health-vitals";
 const REPO_NAME = "health-vitals";
