@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.151.0"
+      "ref": "0.160.0"
     },
     "code-kit": {
-      "ref": "0.124.0"
+      "ref": "0.131.0"
     }
   },
   "targets": [
@@ -15,7 +15,9 @@
       "modules": [
         "vault-path",
         "frontmatter",
-        "frontmatter-patch"
+        "frontmatter-patch",
+        "output-target",
+        "shared-settings"
       ],
       "rewrite": [
         [
@@ -46,7 +48,17 @@
         "fold-case",
         "cli-contract",
         "rel-path",
-        "text-window"
+        "text-window",
+        "csv",
+        "decode-entities",
+        "filename-policy",
+        "frontmatter-field",
+        "iso-date",
+        "list-summary",
+        "string-list",
+        "timeout",
+        "validate-input",
+        "bytes-equal"
       ]
     },
     {
@@ -80,7 +92,12 @@
         "cli-actions",
         "settings-overview",
         "settings_walker",
-        "status-indicator"
+        "status-indicator",
+        "external-settings",
+        "file-dialog",
+        "plugin-api",
+        "replace-file-safely",
+        "shared-settings"
       ],
       "rewrite": [
         [
@@ -195,7 +212,6 @@
         "daily-note",
         "dashboard-view",
         "export-writer",
-        "file-picker",
         "health-source",
         "import-controller",
         "settings-tab"

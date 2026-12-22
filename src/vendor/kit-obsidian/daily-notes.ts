@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.151.0, src/obsidian/daily-notes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/obsidian/daily-notes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { normalizePath } from "obsidian";
 import { callableMoment } from "./moment";
 
@@ -42,4 +42,26 @@ export function dailyNotePath(config: DailyNotesConfig, date: Date): string {
   const name = callableMoment(date).format(format);
   const folder = config.folder.trim();
   return normalizePath(folder === "" ? `${name}.md` : `${folder}/${name}.md`);
+}
+
+/** Umkehrung von {@link dailyNotePath}: das Datum (Ortszeit) der Daily Note unter dem Vault-Pfad `path`, oder `null`, wenn der Pfad keine
+ *  ist (keine `.md`-Datei, außerhalb des Ordners, Name passt nicht). Gelesen wird **streng** nach dem Format (`13-14-2026` ist kein Datum):
+ *  zuerst der Pfad unter dem Ordner (Formate mit Unterordnern wie `YYYY/MM/DD`), dann der Dateiname allein (eine Note, die in einem
+ *  Unterordner abgelegt wurde). Ein leeres Format fällt auf den Default.
+ *
+ *  Gilt ebenso für Wochennotizen (`{ folder, format: "GGGG-[W]WW" }`): das Ergebnis ist ein Tag der Woche, die ISO-Woche liefert
+ *  `callableMoment(date).format("GGGG-[W]WW")` (Wochenjahr `GGGG`, sonst rutscht der Jahreswechsel in die falsche Woche). */
+export function dailyNoteDate(config: DailyNotesConfig, path: string): Date | null {
+  const format = config.format.trim() === "" ? DAILY_NOTES_DEFAULT_FORMAT : config.format;
+  const normalized = normalizePath(path);
+  if (!normalized.endsWith(".md")) return null;
+  const folder = config.folder.trim() === "" ? "" : normalizePath(config.folder.trim());
+  const prefix = folder === "" || folder === "/" ? "" : `${folder}/`;
+  if (!normalized.startsWith(prefix)) return null;
+  const rel = normalized.slice(prefix.length, -".md".length);
+  for (const name of [rel, rel.slice(rel.lastIndexOf("/") + 1)]) {
+    const parsed = callableMoment(name, format, true);
+    if (parsed.isValid()) return parsed.toDate();
+  }
+  return null;
 }

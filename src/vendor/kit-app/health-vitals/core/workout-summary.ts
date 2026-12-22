@@ -1,4 +1,5 @@
-// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/core/workout-summary.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/core/workout-summary.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+import { round2 } from "../../../kit/num";
 import type { WorkoutEntry } from "./types";
 
 export interface WorkoutRow {
@@ -54,6 +55,3 @@ export function summarizeWorkouts(workouts: WorkoutEntry[], recentLimit: number)
   return { monthly, recent };
 }
 
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}

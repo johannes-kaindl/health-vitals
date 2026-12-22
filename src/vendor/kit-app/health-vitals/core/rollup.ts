@@ -1,4 +1,5 @@
-// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/core/rollup.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/core/rollup.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+import { addMonths, isoWeekKey } from "../../../kit/iso-date";
 import type { DayBucket, MeasureBucket, Policy, SumBucket, DurationBucket } from "./types";
 
 export type Granularity = "day" | "week" | "month";
@@ -6,33 +7,14 @@ export type RangeKey = "1M" | "3M" | "1Y" | "all";
 export interface RollupPoint { key: string; value: number; min?: number; max?: number; }
 export interface ResolvedRange { from: string; to: string; granularity: Granularity; }
 
-function minusMonths(iso: string, months: number): string {
-  const [y = NaN, m = NaN, d = NaN] = iso.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1 - months, 1)); // 1. des Zielmonats
-  const lastDay = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)).getUTCDate();
-  dt.setUTCDate(Math.min(d, lastDay)); // Tag auf letzten gültigen Tag des Zielmonats klemmen
-  return dt.toISOString().slice(0, 10);
-}
-
 export function resolveRange(range: RangeKey, dateRange: { from: string; to: string }): ResolvedRange {
   const to = dateRange.to;
   switch (range) {
-    case "1M": return { from: minusMonths(to, 1), to, granularity: "day" };
-    case "3M": return { from: minusMonths(to, 3), to, granularity: "day" };
-    case "1Y": return { from: minusMonths(to, 12), to, granularity: "week" };
+    case "1M": return { from: addMonths(to, -1), to, granularity: "day" };
+    case "3M": return { from: addMonths(to, -3), to, granularity: "day" };
+    case "1Y": return { from: addMonths(to, -12), to, granularity: "week" };
     case "all": return { from: dateRange.from, to, granularity: "month" };
   }
-}
-
-function isoWeekKey(iso: string): string {
-  const [y = NaN, m = NaN, d = NaN] = iso.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  const day = (dt.getUTCDay() + 6) % 7; // Mo=0
-  dt.setUTCDate(dt.getUTCDate() - day + 3); // Donnerstag der Woche
-  const firstThu = new Date(Date.UTC(dt.getUTCFullYear(), 0, 4));
-  const firstThuDay = (firstThu.getUTCDay() + 6) % 7;
-  const week = 1 + Math.round(((dt.getTime() - firstThu.getTime()) / 86400000 - 3 + firstThuDay) / 7);
-  return `${dt.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
 
 export function bucketKey(day: string, g: Granularity): string {

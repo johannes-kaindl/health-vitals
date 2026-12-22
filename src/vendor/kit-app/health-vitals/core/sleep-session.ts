@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/core/sleep-session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/core/sleep-session.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Schlaf ist die einzige Metrik, die sich nicht durch Aufaddieren ihrer Records
 // aggregieren lässt. Apple exportiert für dieselbe Nacht mehrfach dieselbe Zeit:
 //
@@ -12,6 +12,7 @@
 // Am echten Export (21.711 Sleep-Records) ergab das bis zu 33,6 h "Schlaf" an einem
 // Tag. Deshalb: Intervalle sammeln, je Nacht und Art VEREINIGEN statt summieren.
 
+import { addDays } from "../../../kit/iso-date";
 import { toEpochMs } from "./apple-date";
 
 export type SleepKind = "inBed" | "asleep" | "awake";
@@ -85,13 +86,6 @@ export function classifySleepValue(value: string): { kind: SleepKind; stage: Sle
   if (value.includes("Deep")) return { kind: "asleep", stage: "deep" };
   if (value.includes("REM")) return { kind: "asleep", stage: "rem" };
   return { kind: "asleep", stage: "unspecified" };
-}
-
-/** "YYYY-MM-DD" + n Tage, über Monats- und Jahresgrenzen hinweg. */
-function addDays(day: string, n: number): string {
-  const [y = NaN, m = NaN, d = NaN] = day.split("-").map(Number);
-  const ms = Date.UTC(y, m - 1, d) + n * 86400000;
-  return new Date(ms).toISOString().slice(0, 10);
 }
 
 /**

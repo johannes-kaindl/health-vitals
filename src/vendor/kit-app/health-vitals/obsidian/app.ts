@@ -1,10 +1,11 @@
-// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { Notice, normalizePath, type Plugin } from "obsidian";
+import { readTextOrPrev, replaceTextSafely } from "../../../kit-obsidian/replace-file-safely";
 import type { HealthCache } from "../core/types";
 import { METRIC_SLEEP_ASLEEP } from "../core/sleep-session";
 import type { ImportState } from "../core/import-state";
 import { ImportController } from "./import-controller";
-import { pickHealthExport } from "./file-picker";
+import { pickFile } from "../../../kit-obsidian/file-dialog";
 import { DashboardView, VIEW_TYPE_DASHBOARD, type DashboardHost, type ExportFormat } from "./dashboard-view";
 import { initPluginLanguage } from "../../../kit-obsidian/plugin-language";
 import { validateSettings, oneOf, check, arrayThen, isPlainObject } from "../../../kit/settings_schema";
@@ -54,6 +55,8 @@ export class HealthVitalsApp implements DashboardHost {
   private cacheSeen: Record<string, unknown> | null = null;
   private data: PluginData = validateSettings(DEFAULT_DATA, null);
 
+  private settingTab: HealthVitalsSettingTab | null = null;
+
   constructor(readonly plugin: Plugin) {}
 
   /** Einmal aus `onload`: liest `data.json`, meldet Sprache, Ansicht, Codeblock, Befehle, Einstellungs-Tab, Ribbon und die Aktionen am CLI an. */
@@ -78,7 +81,8 @@ export class HealthVitalsApp implements DashboardHost {
       name: t("cmd.writeDaily"),
       callback: () => { void this.writeDailyValuesCommand(); },
     });
-    plugin.addSettingTab(new HealthVitalsSettingTab(this.app, plugin, this));
+    this.settingTab = new HealthVitalsSettingTab(this.app, plugin, this);
+    plugin.addSettingTab(this.settingTab);
     plugin.addRibbonIcon("heart-pulse", t("ribbon.tooltip"), () => { void this.activateView(); });
     registerCliActions(plugin, healthCliActions(this), { state: () => cliState(this.app, this, this.cacheSeen) });
   }
@@ -110,18 +114,27 @@ export class HealthVitalsApp implements DashboardHost {
   }
 
   // --- Persistence ---
-  async loadPluginData(): Promise<void> {
+  async loadPluginData(stored?: unknown): Promise<void> {
     // Feldweise Prüfung statt eines Spreads, plus frischer Klon jedes Defaults: beides
     // rechnet seit Kit 0.27.0 `vendor/kit/settings_schema.ts` (Begründung im Modulkopf
     // dort — data.json liegt im Vault des Nutzers, und eine geteilte Referenz auf die
     // Modul-Vorlage überlebt einen Dev-Hot-Reload). `exportFolder` bekommt bewusst KEINEN
     // Schema-Eintrag: die generische Bauform-Prüfung gegen den Default "" ist bitgleich
     // die frühere `typeof === "string"`-Zeile.
-    this.data = validateSettings(DEFAULT_DATA, await this.plugin.loadData(), {
+    this.data = validateSettings(DEFAULT_DATA, stored ?? await this.plugin.loadData(), {
       favorites: arrayThen((xs) => migrateFavorites(xs as string[])),
       exportFormat: oneOf(["md", "csv"]),
       collapsed: check(isPlainObject),
     });
+  }
+
+  /** data.json kam von außen (Sync): derselbe Prüfweg wie beim Start; abhängige Zustände und der Einstellungs-Tab ziehen nach. */
+  async reloadSettings(data: Record<string, unknown>): Promise<void> {
+    await this.loadPluginData(data);
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_DASHBOARD)) {
+      if (leaf.view instanceof DashboardView) leaf.view.refreshOverview();
+    }
+    this.settingTab?.update();
   }
 
   /** Pfad des Caches im eigenen Plugin-Ordner (`manifest.dir`, sonst `<configDir>/plugins/<id>`: Kit `pluginDir`). */
@@ -179,7 +192,8 @@ export class HealthVitalsApp implements DashboardHost {
 
   private async readCacheFile(): Promise<CacheRead> {
     try {
-      const raw = await this.app.vault.adapter.read(this.cachePath());
+      const raw = await readTextOrPrev(this.app.vault.adapter, this.cachePath());
+      if (raw === null) return { cache: null, state: "missing" };
       const cache = JSON.parse(raw) as HealthCache;
       // Ein Cache aus einer älteren Version kann Felder vermissen oder mit anderer
       // Semantik befüllt sein (bisherige Sprünge: Version 1→2 Schlafphasen-Fix,
@@ -203,7 +217,8 @@ export class HealthVitalsApp implements DashboardHost {
   }
 
   async writeCache(cache: HealthCache): Promise<void> {
-    await this.app.vault.adapter.write(this.cachePath(), JSON.stringify(cache));
+    const written = await replaceTextSafely(this.app.vault.adapter, this.cachePath(), JSON.stringify(cache));
+    if (!written.ok) throw new Error(written.message);
     this.cacheSeen = cacheFacts({ cache, state: "ok" });
     // Offene Notizen mit Codeblöcken zeigen sonst stumm alte Zahlen.
     for (const cb of [...this.cacheListeners]) cb();
@@ -218,7 +233,7 @@ export class HealthVitalsApp implements DashboardHost {
   }
 
   pickExport(): Promise<File | null> {
-    return pickHealthExport(activeDocument);
+    return pickFile(activeDocument, ".zip,.xml");
   }
 
   private async activateView(): Promise<void> {

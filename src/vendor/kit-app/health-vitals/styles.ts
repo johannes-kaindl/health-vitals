@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Die eigenen Regeln der App. Reines Literal: das Plugin erzeugt `styles.css` daraus (zusammen mit `HUB_CSS` und `COLLAPSIBLE_CSS`). Nur Theme-Variablen, Präfix `ah-`; keine Backticks in Kommentaren.
 export const HEALTH_VITALS_CSS = `
 /* Health Vitals — Dashboard. Nur Theme-Variablen, Präfix ah-. */
@@ -105,10 +105,6 @@ export const HEALTH_VITALS_CSS = `
 }
 
 .ah-empty { text-align: center; padding: var(--size-4-6); color: var(--text-muted); }
-
-/* Verstecktes <input type="file"> aus file-picker.ts — lebt außerhalb der Plugin-DOM
-   (doc.body), daher hier statt scoped unter .ah-dashboard. */
-.ah-file-picker-input { display: none; }
 
 /* --- Import-Screen ---------------------------------------------------- */
 .ah-import .ah-import-file {

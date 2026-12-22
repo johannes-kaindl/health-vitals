@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The plugin's actions at the Obsidian CLI (`health-vitals:<name>`), under the contract of the kit (`cli-actions`).
 // Each action translates parameters into the call the surface makes and the result into an answer; the work itself is in
 // `core/` and `daily-note.ts`. The answers are English, carry numbers instead of formatted text and do not go through the
@@ -12,7 +12,7 @@ import { rollupSleepStages, STAGE_ORDER } from "../core/sleep-stages";
 import type { HealthCache, Policy } from "../core/types";
 import { allRingsClosed, buildDetailVM, buildOverviewVM, CATEGORY_ORDER } from "../core/view-model";
 import { summarizeWorkouts } from "../core/workout-summary";
-import { CliActionError, cliNumberParam, cliStateText, type CliOutcome } from "../../../kit/cli-contract";
+import { CliActionError, cliCount, cliNumberParam, cliStateText, type CliOutcome } from "../../../kit/cli-contract";
 import { localDate } from "../../../kit/local-stamp";
 import { cliTargetNote, type CliAction, type CliCall } from "../../../kit-obsidian/cli-actions";
 import { dailyNotePath } from "../../../kit-obsidian/daily-notes";
@@ -81,7 +81,7 @@ const limitOf = (call: CliCall, name: string, fallback: number): number =>
 
 const round3 = (n: number | undefined): number | null => (n === undefined ? null : Math.round(n * 1000) / 1000);
 const cell = (raw: string | undefined): number | null => (raw === undefined || raw === "" ? null : Number(raw));
-const shown = (count: number, total: number, word: string): string => `${count} of ${total} ${word}${total === 1 ? "" : "s"}`;
+const shown = (count: number, total: number, word: string): string => `${count} of ${cliCount(total, word)}`;
 const withUnit = (value: number | null, unit: string): string => (value === null ? "-" : unit ? `${value} ${unit}` : String(value));
 /** Duration series carry minutes, whatever unit the export named. */
 const unitOf = (policy: Policy, unit: string): string => (policy === "duration" ? "min" : unit);
@@ -279,7 +279,6 @@ const noNote = (path: string): CliActionError =>
   new CliActionError("not-found", `there is no note at ${path}`, "The plugin never creates a daily note; create it first.");
 const upToDate = (path: string, day: string): CliOutcome =>
   ({ summary: `${path} already has every health value of ${day}.`, effect: "unchanged", data: { note: path, day, keys: [] } });
-const fields = (n: number): string => `${n} health field${n === 1 ? "" : "s"}`;
 
 /** Both halves of `daily-write`: the note named has to be the daily note of the day; then what a write would do, without writing. */
 async function plannedDaily(host: CliHost, call: CliCall): Promise<{ date: Date; day: string; cache: HealthCache; outcome: CliOutcome }> {
@@ -298,7 +297,7 @@ async function plannedDaily(host: CliHost, call: CliCall): Promise<{ date: Date;
   const outcome: CliOutcome = preview.status === "nothing-new"
     ? upToDate(preview.path, day)
     : {
-      summary: `Would add ${fields(preview.keys.length)} of ${day} to the frontmatter of ${preview.path}.`,
+      summary: `Would add ${cliCount(preview.keys.length, "health field")} of ${day} to the frontmatter of ${preview.path}.`,
       details: preview.keys.map((k) => `${k}: ${preview.values[k]}`),
       effect: "changed",
       paths: [preview.path],
@@ -317,7 +316,7 @@ async function writeDaily(host: CliHost, call: CliCall): Promise<CliOutcome> {
   if (result.status === "unreadable") throw unreadable(result.path);
   if (result.status === "nothing-new") return upToDate(result.path, day);
   return {
-    summary: `Added ${fields(result.keys.length)} of ${day} to the frontmatter of ${result.path}.`,
+    summary: `Added ${cliCount(result.keys.length, "health field")} of ${day} to the frontmatter of ${result.path}.`,
     details: result.keys,
     effect: "changed",
     paths: [result.path],

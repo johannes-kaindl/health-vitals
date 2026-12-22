@@ -1,4 +1,5 @@
-// vendored from obsidian-kit@0.151.0, src/apps/health-vitals/core/xml-tokenizer.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/core/xml-tokenizer.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+import { decodeEntities } from "../../../kit/decode-entities";
 export interface StartTag {
   name: string;
   attrs: Record<string, string>;
@@ -10,12 +11,6 @@ export interface StartTag {
  *  Rahmen endet. Text-Knoten meldet der Tokenizer weiterhin nicht: Apple-Health-
  *  Exporte tragen alle Nutzdaten in Attributen. */
 export type Token = ({ kind: "start" } & StartTag) | { kind: "end"; name: string };
-
-const ENTITIES: Record<string, string> = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
-
-export function decodeEntities(s: string): string {
-  return s.replace(/&(lt|gt|amp|quot|apos);/g, (_, e: string) => ENTITIES[e] ?? "");
-}
 
 const NAME_RE = /^\s*([\w:.-]+)/;
 const ATTR_RE = /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
