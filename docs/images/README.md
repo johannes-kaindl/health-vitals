@@ -56,7 +56,7 @@ Nach `--setup` muss Obsidian **neu starten**: Der Aufbau ersetzt Notizen, Layout
 
 Die Store-Bilder und der README-Clip entstehen in clipwerk aus Aufnahmen dieses Repos, die `scripts/listing.ts` macht (`npm run listing`). Er teilt die Zustände mit `shots.ts` über `scripts/motive.ts` und fasst die Bilder oben nie an. Die Ausgabe (`out/listing/`) ist nicht getrackt; neben jedem Bild liegt eine JSON mit Maßen, Schriftgröße der Hauptstelle, Commit, Versionen und Datum.
 
-Zustand: Standard-Theme dunkel, englische Oberfläche, keine Seitenleisten, kein Ribbon, keine Statusleiste, Zoom 1 und vier Bildpunkte je CSS-Pixel. **Das Blatt ist schmal** (die Sequenz 740 breit, sonst 190 bis 420 CSS-Pixel, wie in einer Seitenleiste): Die Achsen der Diagramme sind HTML in 12 px und wachsen nicht mit dem Zoom, nur ein schmales Blatt macht sie im fertigen Bild lesbar. Keine eigene CSS-Schriftvergrößerung.
+Zustand: Standard-Theme dunkel, englische Oberfläche, keine Seitenleisten, kein Ribbon, keine Statusleiste, Zoom 1 und vier Bildpunkte je CSS-Pixel. **Das Blatt ist schmal** (190 bis 420 CSS-Pixel, wie in einer Seitenleiste): Die Achsen der Diagramme sind HTML in 12 px und wachsen nicht mit dem Zoom, nur ein schmales Blatt macht sie im fertigen Bild lesbar. Keine eigene CSS-Schriftvergrößerung.
 
 Alle Werte sind erfunden (`fixture/make-health-cache.mjs`). Der Treiber prüft vorher, dass der Cache im Vault byte-gleich dem des Generators ist. Er stellt Cache, `data.json`, Einstellungen und Notizen am Ende wieder her. Ein Motiv, dessen Prüfung rot ist, schreibt kein Bild.
 
@@ -70,7 +70,7 @@ Alle Werte sind erfunden (`fixture/make-health-cache.mjs`). Der Treiber prüft v
 | `tabelle` | Aufgeklappte „Values“ von Sleep, 1M, schmales Blatt (in der Kachel statt `workouts`, das nicht hineinpasst). |
 | `notiz-block` | Die Notiz `fixture/listing/Step notes.md` in der Leseansicht: vier Kennzahlen aus dem Codeblock. |
 | `tagesnotiz` | Die Notiz des Aufnahmetags im Quelltext mit den `health_*`-Feldern, geschrieben vom echten Befehl. Dafür erzeugt der Generator für diese eine Aufnahme Daten bis zum Aufnahmetag (zweites Argument, gleicher Seed). |
-| `metrik-jahr/` | Sequenz: Favoriten, Klick auf die Kachel „Steps“, Klick auf „1Y“. Blatt 740 × 316; die Klickstellen stehen in `sequenz.json` (`herkunft.klicks`, `herkunft.stellen`). |
+| `metrik-jahr/` | Sequenz: Favoriten, Klick auf die Kachel „Steps“, Klick auf „1Y“. Blatt 340 × 408; die Klickstellen stehen in `sequenz.json` (`herkunft.klicks`, `herkunft.stellen`). |
 
 ```bash
 npm run build && npm run shots -- --setup

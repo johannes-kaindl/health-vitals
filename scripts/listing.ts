@@ -35,8 +35,8 @@ const LISTING = `${FIXTURE}/listing`;
 const NOTIZ = "Step notes.md";
 /** Vier Bildpunkte je CSS-Pixel bei Zoom 1. */
 const DICHTE = 4;
-/** Sequenz: höher als 316 CSS-Pixel darf das Blatt nicht sein, sonst fällt die Achsenschrift (12 px) im Clip unter 26 px; schmal, damit das Diagramm samt Achse darunter Platz hat. */
-const SEQUENZ = { name: "metrik-jahr", breite: 740, hoehe: 316 };
+/** Sequenz: schmal und hoch wie eine Seitenleiste; im Clip steht das Fenster dann rechts über die volle Höhe (888 px). Höher als 409 CSS-Pixel darf es nicht sein, sonst fällt die Achsenschrift (12 px) dort unter 26 px. */
+const SEQUENZ = { name: "metrik-jahr", breite: 340, hoehe: 408 };
 const FAVORITEN = ["HKQuantityTypeIdentifierStepCount", METRIK_RUHEPULS, METRIK_SCHLAF];
 const KONFIG = ["theme", "cssTheme", "showRibbon", "readableLineLength", "showInlineTitle"];
 
