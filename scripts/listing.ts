@@ -248,7 +248,7 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "workouts", hauptstelle: ".ah-workout-total", blatt: [190, 420],
+    name: "workouts", hauptstelle: ".ah-workout-total", blatt: [200, 420],
     async stelle(cdp) {
       await frisch(cdp);
       await tab(cdp, 2);
@@ -260,7 +260,7 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "tabelle", hauptstelle: ".ah-table td", blatt: [190, 520],
+    name: "tabelle", hauptstelle: ".ah-table td", blatt: [200, 520],
     async stelle(cdp) {
       await frisch(cdp);
       await metrik(cdp, METRIK_SCHLAF);
@@ -280,7 +280,7 @@ const VORLAGEN: Vorlage[] = [
       await frisch(cdp);
       await legeNotiz(cdp, NOTIZ, readFileSync(join(cwd(), LISTING, NOTIZ), "utf-8"));
       await oeffneNotiz(cdp, NOTIZ, { mode: "preview" });
-      erwarte(await pollUntil<boolean>(cdp, `return ${INHALT}.querySelectorAll(".markdown-preview-view .ah-block .ah-stat-value").length === 4;`, 10_000, 250), "Codeblock zeigt keine vier Kennzahlen");
+      erwarte(await pollUntil<boolean>(cdp, `return ${INHALT}.querySelectorAll(".markdown-preview-view .ah-block .ah-stat-value").length === 3;`, 10_000, 250), "Codeblock zeigt keine drei Kennzahlen");
       erwarte(!(await cdp.evaluate<boolean>(`return !!${INHALT}.querySelector(".markdown-preview-view .ah-block-msg");`)), "Codeblock zeigt eine Meldung statt der Werte");
       await imBlatt(cdp, ".markdown-preview-view .ah-block .ah-stat-value", 1);
     },
@@ -332,7 +332,7 @@ const MOTIVE: Motiv<Cdp>[] = VORLAGEN.map((v) => ({
 async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
   await frisch(cdp);
   const box: Rect = await bereichSetzen(cdp, SEQUENZ.breite, SEQUENZ.hoehe);
-  await favoritenBlick(cdp, 3);
+  await favoritenBlick(cdp, 2);
   await zeigerWeg(cdp);
   await sleep(400);
   const klicks: { key: string; x: number; y: number }[] = [];
@@ -354,27 +354,12 @@ async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
   };
   const kachel = `[...${INHALT}.querySelectorAll(".ah-fav-section .ah-tile")].find((e) => e.querySelector(".ah-tile-name")?.textContent === "Steps")`;
   const jahr = `${PANEL}?.querySelectorAll(".ah-range-bar .ah-range-btn")[2]`;
-  /** Im niedrigen Blatt fehlen der Achse unter dem Diagramm ein paar Pixel; um genau diese rollen, der Titel muss dabei lesbar bleiben. */
-  const achseInsBlatt = async (): Promise<void> => {
-    const lage = await cdp.evaluate<{ gerollt: number; titel: number }>(`
-      const p = ${PANEL};
-      const unten = Math.max(...[...p.querySelectorAll(".ah-detail-chart .ah-axis-x .ah-axis-label")].map((e) => e.getBoundingClientRect().bottom));
-      p.scrollTop += Math.max(0, Math.ceil(unten - p.getBoundingClientRect().bottom));
-      await new Promise((r) => setTimeout(r, 100));
-      const bereich = document.createRange();
-      bereich.selectNodeContents(p.querySelector(".ah-detail-head").firstElementChild);
-      const kopf = bereich.getBoundingClientRect();
-      return { gerollt: p.scrollTop, titel: Math.round(p.getBoundingClientRect().top - kopf.top) };
-    `);
-    console.log(`      · Achse: ${lage.gerollt} px gerollt, Titelschrift ${lage.titel} px über dem Blattrand`);
-    erwarte(lage.titel <= 4, `Titelzeile wird beschnitten (${lage.titel} px)`);
-  };
   const schritte: Schritt[] = [
     {
       key: "Kachel", kind: "key", target: "Steps", halt: 0.6,
       aktion: async () => {
         await klick("Kachel", kachel, `${PANEL}?.querySelector(".ah-detail-chart .ah-chart")`)();
-        await achseInsBlatt();
+        await imBlatt(cdp, ".ah-detail-head");
         await achsenLesbar(cdp, ".ah-detail-chart");
         await imBlatt(cdp, ".ah-range-btn", 4);
       },
@@ -383,7 +368,7 @@ async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
       key: "1Y", kind: "key", target: "1Y", halt: 0.6,
       aktion: async () => {
         await klick("1Y", jahr, `${PANEL}?.querySelector(".ah-range-btn.is-active")?.textContent === "1Y" && ${PANEL}.querySelector(".ah-detail-range")?.textContent.includes("W")`)();
-        await achseInsBlatt();
+        await imBlatt(cdp, ".ah-detail-head");
         await achsenLesbar(cdp, ".ah-detail-chart");
       },
     },

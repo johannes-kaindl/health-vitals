@@ -68,7 +68,7 @@ Alle Werte sind erfunden (`fixture/make-health-cache.mjs`). Der Treiber prüft v
 | `ringe` | Die drei Ringe mit Wert und Ziel. |
 | `workouts` | Tab „Workouts“: Balken je Monat und die Monatszeile. |
 | `tabelle` | Aufgeklappte „Values“ von Sleep, 1M, schmales Blatt (in der Kachel statt `workouts`, das nicht hineinpasst). |
-| `notiz-block` | Die Notiz `fixture/listing/Step notes.md` in der Leseansicht: vier Kennzahlen aus dem Codeblock. |
+| `notiz-block` | Die Notiz `fixture/listing/Step notes.md` in der Leseansicht: drei Kennzahlen aus dem Codeblock (Avg/day, Peak day, Total). |
 | `tagesnotiz` | Die Notiz des Aufnahmetags im Quelltext mit den `health_*`-Feldern, geschrieben vom echten Befehl. Dafür erzeugt der Generator für diese eine Aufnahme Daten bis zum Aufnahmetag (zweites Argument, gleicher Seed). |
 | `metrik-jahr/` | Sequenz: Favoriten, Klick auf die Kachel „Steps“, Klick auf „1Y“. Blatt 340 × 408; die Klickstellen stehen in `sequenz.json` (`herkunft.klicks`, `herkunft.stellen`). |
 
