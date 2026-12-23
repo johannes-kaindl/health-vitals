@@ -56,7 +56,7 @@ Nach `--setup` muss Obsidian **neu starten**: Der Aufbau ersetzt Notizen, Layout
 
 Die Store-Bilder und der README-Clip entstehen in clipwerk aus Aufnahmen dieses Repos, die `scripts/listing.ts` macht (`npm run listing`). Er teilt die Zustände mit `shots.ts` über `scripts/motive.ts` und fasst die Bilder oben nie an. Die Ausgabe (`out/listing/`) ist nicht getrackt; neben jedem Bild liegt eine JSON mit Maßen, Schriftgröße der Hauptstelle, Commit, Versionen und Datum.
 
-Zustand: Standard-Theme dunkel, englische Oberfläche, keine Seitenleisten, kein Ribbon, keine Statusleiste, Zoom 1 und vier Bildpunkte je CSS-Pixel. **Das Blatt ist schmal** (290 bis 420 CSS-Pixel, wie in einer Seitenleiste): Die Achsen der Diagramme sind HTML in 12 px und wachsen nicht mit dem Zoom, nur ein schmales Blatt macht sie im fertigen Bild lesbar. Keine eigene CSS-Schriftvergrößerung.
+Zustand: Standard-Theme dunkel, englische Oberfläche, keine Seitenleisten, kein Ribbon, keine Statusleiste, Zoom 1 und vier Bildpunkte je CSS-Pixel. **Das Blatt ist schmal** (230 bis 420 CSS-Pixel, wie in einer Seitenleiste): Die Achsen der Diagramme sind HTML in 12 px und wachsen nicht mit dem Zoom, nur ein schmales Blatt macht sie im fertigen Bild lesbar. Keine eigene CSS-Schriftvergrößerung.
 
 Alle Werte sind erfunden (`fixture/make-health-cache.mjs`). Der Treiber prüft vorher, dass der Cache im Vault byte-gleich dem des Generators ist. Er stellt Cache, `data.json`, Einstellungen und Notizen am Ende wieder her. Ein Motiv, dessen Prüfung rot ist, schreibt kein Bild.
 
@@ -67,7 +67,7 @@ Alle Werte sind erfunden (`fixture/make-health-cache.mjs`). Der Treiber prüft v
 | `vorher`, `nachher` | Import-Bildschirm „No data yet“ mit „Choose export“ (Cache für die Aufnahme beiseitegelegt); die drei Favoriten-Kacheln. |
 | `ringe` | Die drei Ringe mit Wert und Ziel. |
 | `workouts` | Tab „Workouts“: Balken je Monat und die Monatszeile. |
-| `tabelle` | Aufgeklappte „Values“ von Resting Heart Rate, 1M (Ersatz, falls `workouts` nicht in die Kachel passt). |
+| `tabelle` | Aufgeklappte „Values“ von Steps, 1M, schmales Blatt (in der Kachel statt `workouts`, das nicht hineinpasst). |
 | `notiz-block` | Die Notiz `fixture/listing/Heart notes.md` in der Leseansicht: vier Kennzahlen aus dem Codeblock. |
 | `tagesnotiz` | Die Notiz des Aufnahmetags im Quelltext mit den `health_*`-Feldern, geschrieben vom echten Befehl. Dafür erzeugt der Generator für diese eine Aufnahme Daten bis zum Aufnahmetag (zweites Argument, gleicher Seed). |
 | `metrik-jahr/` | Sequenz: Favoriten, Klick auf die Kachel „Steps“, Klick auf „1Y“. Blatt 340 × 316; die Klickstellen stehen in `sequenz.json` (`herkunft.klicks`, `herkunft.stellen`). |
@@ -85,5 +85,5 @@ _(nichts — fehlt ein Bild, gehört es mit Begründung hierher, nicht stillschw
 
 Ein Aufnahme-Lauf legt Zustände nebeneinander, die sonst niemand vergleicht — er ist dadurch auch ein Audit. Beide Punkte sind **Befunde am Prüfling**, nicht an der Aufnahme, und stehen hier, weil sie sonst im Chat verschwinden:
 
-- **`--color-cyan` (Phase „Kern") verfehlt WCAG 1.4.11 in hellen Themes.** Der Aufnahme-Vault ist der erste saubere Messplatz des Repos (Standard-Theme, keine Snippets, kein Style-Settings-Plugin), und dort meldet `npm run smoke:gui -- --vault apple-health --section farben` **2,29:1** gegen den weißen Hintergrund; verlangt sind 3:1. In dunklen Belegungen ist alles erfüllt. Damit ist der Verdacht aus `docs/SMOKE.md` zum Befund geworden — die Farbwahl gehört korrigiert.
+- **`--color-cyan` (Phase „Kern“) verfehlte WCAG 1.4.11 in hellen Themes, behoben.** Gefunden mit 2,29:1 gegen Weiß (verlangt 3:1). `styles.css` mischt die Farbe seither mit der Textfarbe (`.ah-stage-core`, 75 %). Nachgemessen am 2026-12-23 mit `smoke:gui -- --section farben` (Obsidian 1.15.1, Standard-Theme): **3,55:1** hell, 10,72:1 dunkel.
 - **Favorit und Nicht-Favorit unterscheiden sich schwach.** Im Hero tragen die Favoriten einen Stern in Umrissform, die übrigen einen durchgestrichenen. Nebeneinander gelegt liest sich das eher wie „aktiv/deaktiviert" als wie „gemerkt/nicht gemerkt". Kein Fehler, aber im Bild deutlicher sichtbar als im Betrieb.
