@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Requires Obsidian 1.16.2 or later.
+- Internal: updated the vendored obsidian-kit and code-kit modules.
+
+### Fixed
+
+- Docs: the README now says that the cache keeps the name of the imported export file and is not gitignored for you, and that the plugin itself sends nothing.
+
 ## [0.14.1] — 2026-12-13
 
 ### Fixed

@@ -2,7 +2,7 @@
 
 An Obsidian plugin that reads **Apple Health exports** and makes the data searchable and visualizable inside your vault.
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/health-vitals?label=release)](https://github.com/johannes-kaindl/health-vitals/releases) [![Obsidian](https://img.shields.io/badge/obsidian-1.15.1%2B%20·%20desktop%20only-purple)](https://obsidian.md)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/health-vitals?label=release)](https://github.com/johannes-kaindl/health-vitals/releases) [![Obsidian](https://img.shields.io/badge/obsidian-1.16.2%2B%20·%20desktop%20only-purple)](https://obsidian.md)
 
 > 🇬🇧 English · [🇩🇪 Deutsch](https://github.com/johannes-kaindl/health-vitals/blob/main/README.de.md)
 
@@ -28,7 +28,7 @@ Apple's `Export.xml` easily reaches **several gigabytes** (2.6 GB with 5.7 milli
 
 ## Requirements
 
-- **Obsidian 1.15.1** or newer.
+- **Obsidian 1.16.2** or newer.
 - **Desktop** — the plugin is `isDesktopOnly: true`; importing multi-gigabyte XML files only makes sense there.
 - An **Apple Health export** (`Export.zip` or an unpacked `Export.xml`), created in the Health app on an iPhone. So an iPhone is only needed to produce the export, not to use the plugin.
 
@@ -114,7 +114,7 @@ Separately, the Detail tab can write value tables **inside** the vault as files 
 
 ## Command line
 
-The plugin adds commands to Obsidian's command line interface (it has to be switched on in Obsidian's general settings). The commands need Obsidian 1.12.2 or newer (the plugin needs 1.15.1 anyway), work against the running desktop app and answer in English; add `format=json` for scripts. In a vault that is not the default vault, only `vault=<name>` as the first argument reaches them; without it the CLI answers `Error: Command … not found`. The exit code of the CLI is 0 even for an error and stderr stays empty, so read `ok` in the JSON answer; `obsidian-shell run` turns such an answer into exit 20.
+The plugin adds commands to Obsidian's command line interface (it has to be switched on in Obsidian's general settings). The commands need Obsidian 1.12.2 or newer (the plugin needs 1.16.2 anyway), work against the running desktop app and answer in English; add `format=json` for scripts. In a vault that is not the default vault, only `vault=<name>` as the first argument reaches them; without it the CLI answers `Error: Command … not found`. The exit code of the CLI is 0 even for an error and stderr stays empty, so read `ok` in the JSON answer; `obsidian-shell run` turns such an answer into exit 20.
 
 | Command | Parameters | What it does |
 |---|---|---|

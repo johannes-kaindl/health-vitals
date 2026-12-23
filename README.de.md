@@ -2,7 +2,7 @@
 
 Obsidian-Plugin, das **Apple-Health-Exports** einliest und die Daten im Vault durchsuchbar und visualisierbar macht.
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE) [![Doku: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/health-vitals?label=release)](https://github.com/johannes-kaindl/health-vitals/releases) [![Obsidian](https://img.shields.io/badge/obsidian-1.15.1%2B%20·%20nur%20Desktop-purple)](https://obsidian.md)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE) [![Doku: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](https://github.com/johannes-kaindl/health-vitals/blob/main/LICENSE-DOCS) [![Release](https://img.shields.io/github/v/release/johannes-kaindl/health-vitals?label=release)](https://github.com/johannes-kaindl/health-vitals/releases) [![Obsidian](https://img.shields.io/badge/obsidian-1.16.2%2B%20·%20nur%20Desktop-purple)](https://obsidian.md)
 
 > [🇬🇧 English](https://github.com/johannes-kaindl/health-vitals/blob/main/README.md) · 🇩🇪 Deutsch
 >
@@ -30,7 +30,7 @@ Apples `Export.xml` ist schnell **mehrere Gigabyte** groß (im Testfall 2,6 GB m
 
 ## Voraussetzungen
 
-- **Obsidian 1.15.1** oder neuer.
+- **Obsidian 1.16.2** oder neuer.
 - **Desktop** — das Plugin ist `isDesktopOnly: true`; der Import mehrere Gigabyte großer XML-Dateien ist nur dort sinnvoll.
 - Ein **Apple-Health-Export** (`Export.zip` oder entpackte `Export.xml`), erzeugt in der Health-App auf dem iPhone. Ein iPhone ist damit nur zum Export nötig, nicht zum Benutzen des Plugins.
 

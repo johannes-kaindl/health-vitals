@@ -2,7 +2,7 @@
   "id": "health-vitals",
   "name": "Health Vitals",
   "version": "0.14.1",
-  "minAppVersion": "1.15.1",
+  "minAppVersion": "1.16.2",
   "description": "Import Apple Health exports and explore your health data in charts and tables.",
   "author": "Johannes Kaindl",
   "authorUrl": "https://github.com/johannes-kaindl",
