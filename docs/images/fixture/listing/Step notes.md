@@ -1,4 +1,4 @@
-# Step notes
+How far do I walk?
 
 ```health-vitals
 metric: StepCount

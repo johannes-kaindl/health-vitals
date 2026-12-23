@@ -67,7 +67,7 @@ Alle Werte sind erfunden (`fixture/make-health-cache.mjs`). Der Treiber prüft v
 | `vorher`, `nachher` | Import-Bildschirm „No data yet“ mit „Choose export“ (Cache für die Aufnahme beiseitegelegt); die drei Favoriten-Kacheln. |
 | `ringe` | Die drei Ringe mit Wert und Ziel. |
 | `tabelle` | Aufgeklappte „Values“ von Sleep, 1M, schmales Blatt (zurzeit in keinem Store-Bild: Die Werte passen bei lesbarer Schrift nicht in eine Kachel). |
-| `notiz-block` | Die Notiz `fixture/listing/Step notes.md` in der Leseansicht: drei Kennzahlen aus dem Codeblock (Avg/day, Peak day, Total). |
+| `notiz-block` | Die Notiz `fixture/listing/Step notes.md` in der Leseansicht: ein Satz der Notiz, darunter Name und drei Kennzahlen aus dem Codeblock (Avg/day, Peak day, Total). |
 | `tagesnotiz` | Die Notiz des Aufnahmetags im Quelltext mit den `health_*`-Feldern, geschrieben vom echten Befehl. Dafür erzeugt der Generator für diese eine Aufnahme Daten bis zum Aufnahmetag (zweites Argument, gleicher Seed). |
 | `metrik-jahr/` | Sequenz: Favoriten, Klick auf die Kachel „Steps“, Klick auf „1Y“. Blatt 340 × 408; die Klickstellen stehen in `sequenz.json` (`herkunft.klicks`, `herkunft.stellen`). |
 

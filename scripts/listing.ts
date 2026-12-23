@@ -270,6 +270,7 @@ const VORLAGEN: Vorlage[] = [
       await oeffneNotiz(cdp, NOTIZ, { mode: "preview" });
       erwarte(await pollUntil<boolean>(cdp, `return ${INHALT}.querySelectorAll(".markdown-preview-view .ah-block .ah-stat-value").length === 3;`, 10_000, 250), "Codeblock zeigt keine drei Kennzahlen");
       erwarte(!(await cdp.evaluate<boolean>(`return !!${INHALT}.querySelector(".markdown-preview-view .ah-block-msg");`)), "Codeblock zeigt eine Meldung statt der Werte");
+      await textDa(cdp, ".markdown-preview-view p", ["How far do I walk?"]);
       await imBlatt(cdp, ".markdown-preview-view .ah-block .ah-stat-value", 1);
     },
   },
