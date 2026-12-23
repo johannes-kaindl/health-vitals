@@ -217,7 +217,7 @@ Nights recorded before watchOS 9 carry no breakdown. They stay neutrally coloure
 Health data is particularly sensitive. Therefore:
 
 - **The plugin sends nothing anywhere.** There are no network calls. What else leaves your machine is up to your vault sync (see below).
-- `health-cache.json` is **gitignored** — it never ends up in a repository by accident. There is no `import/` folder anymore; the export is read straight from the file dialog, without anything being copied into the plugin directory.
+- **`health-cache.json` holds your health data.** If your vault is a git repository, add `.obsidian/plugins/health-vitals/health-cache.json` to its `.gitignore` yourself; the plugin does not change ignore lists. There is no `import/` folder anymore; the export is read straight from the file dialog, without anything being copied into the plugin directory.
 - `isDesktopOnly: true` — importing large XML files only makes sense on the desktop.
 - **The value export in the Detail tab writes into your vault, but only when you click "Save".** There is an expandable value table there with the raw values of the current metric and period; clicking "Save" puts them as a `.md` or `.csv` file into a vault folder you chose (folder field with autocomplete over your existing folders). The file name is composed of the metric name plus the first and last time key of the table. If the file already exists, it is **never overwritten** — the plugin appends a running number instead (` 2`, ` 3`, …) until it finds a free name. These export files then sit in your vault like any other note: if your vault is synced or versioned, so are they.
 
