@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCES = [
+  ["src/vendor/kit-obsidian/dropdown-measure.ts", "DROPDOWN_MEASURE_CSS"],
   ["src/vendor/kit-obsidian/hub.ts", "HUB_CSS"],
   ["src/vendor/kit-obsidian/collapsible.ts", "COLLAPSIBLE_CSS"],
   ["src/vendor/kit-obsidian/status-indicator.ts", "STATUS_INDICATOR_CSS"],
@@ -17,7 +18,7 @@ const SOURCES = [
 
 export function buildStyles() {
   const blocks = SOURCES.map(([file, name]) => {
-    const m = new RegExp(`export const ${name}(?::\\s*string)? = \`([^\`]*)\``).exec(readFileSync(join(ROOT, file), "utf8"));
+    const m = new RegExp(`export const ${name}(?::\\s*string)? = (?:[A-Z_]+ \\+ )*\`([^\`]*)\``).exec(readFileSync(join(ROOT, file), "utf8"));
     if (!m) throw new Error(`${name} fehlt in ${file}`);
     return `/* ── ${name} (${file}) ── */\n${m[1].trim()}`;
   });
