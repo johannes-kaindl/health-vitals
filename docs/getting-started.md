@@ -1,3 +1,9 @@
+---
+plugin: health-vitals
+bereich: tutorial
+summary: "This walks you from the install to your first look at your own data: an Apple Health export imported into Obsidian and read in the dashboard."
+---
+
 # Getting started
 
 This walks you from the install to your first look at your own data: an Apple Health export imported into Obsidian and read in the dashboard. Plan a few minutes for the import itself if your export is large. Health Vitals is desktop-only.

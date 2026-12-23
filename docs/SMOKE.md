@@ -1,3 +1,9 @@
+---
+plugin: health-vitals
+bereich: internal
+summary: "Was gegen ein laufendes Obsidian geprüft wird, statt gegen einen Mock (CORE-TEST-02 b)."
+---
+
 # GUI-Smoke — Health Vitals
 
 Was gegen ein **laufendes** Obsidian geprüft wird, statt gegen einen Mock (CORE-TEST-02 b).
