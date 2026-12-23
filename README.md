@@ -20,7 +20,7 @@ No HealthKit access — Obsidian runs in Electron, and HealthKit is a native iOS
 - Copy the value table to the clipboard, or write it as `.md`/`.csv` into a vault folder of your choice.
 - Charts are hand-drawn SVG without a charting library and use nothing but Obsidian's own theme variables.
 - Bilingual interface (German/English), following Obsidian's UI language.
-- **No network calls** — everything stays on your machine.
+- **No network calls** — the plugin sends nothing anywhere.
 
 ## Why
 
@@ -108,7 +108,7 @@ The command **Write values to today's daily note** copies today's values into th
 
 ### Access outside the vault
 
-This plugin reads **one file outside your vault**: the health export you pick in the file dialog. That is necessary because an Apple Health export is several gigabytes and does not belong in a vault. That export file is only ever read — nothing about it is written, moved or sent anywhere. The data derived from it lands as `health-cache.json` in the plugin directory on your machine.
+This plugin reads **one file outside your vault**: the health export you pick in the file dialog. That is necessary because an Apple Health export is several gigabytes and does not belong in a vault. That export file is only ever read — it is never written, moved or sent anywhere. The data derived from it lands as `health-cache.json` in the plugin directory on your machine, together with the name of the file you picked and the time of the import.
 
 Separately, the Detail tab can write value tables **inside** the vault as files on request — that is not access outside the vault, but an ordinary write into a folder you chose. Details under "Privacy".
 
@@ -216,7 +216,7 @@ Nights recorded before watchOS 9 carry no breakdown. They stay neutrally coloure
 
 Health data is particularly sensitive. Therefore:
 
-- **Everything stays local.** The plugin sends nothing anywhere; there are no network calls.
+- **The plugin sends nothing anywhere.** There are no network calls. What else leaves your machine is up to your vault sync (see below).
 - `health-cache.json` is **gitignored** — it never ends up in a repository by accident. There is no `import/` folder anymore; the export is read straight from the file dialog, without anything being copied into the plugin directory.
 - `isDesktopOnly: true` — importing large XML files only makes sense on the desktop.
 - **The value export in the Detail tab writes into your vault, but only when you click "Save".** There is an expandable value table there with the raw values of the current metric and period; clicking "Save" puts them as a `.md` or `.csv` file into a vault folder you chose (folder field with autocomplete over your existing folders). The file name is composed of the metric name plus the first and last time key of the table. If the file already exists, it is **never overwritten** — the plugin appends a running number instead (` 2`, ` 3`, …) until it finds a free name. These export files then sit in your vault like any other note: if your vault is synced or versioned, so are they.
