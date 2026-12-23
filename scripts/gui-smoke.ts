@@ -1026,7 +1026,7 @@ async function pruefeRinge(cdp: Cdp): Promise<void> {
       ringe: ringe.length,
       flaechen: ringe.map((r) => { const b = r.querySelector(".ah-ring-svg")?.getBoundingClientRect(); return b ? Math.round(b.width * b.height) : 0; }),
       texte: ringe.filter((r) => /\\d/.test(r.querySelector(".ah-ring-value")?.textContent ?? "") && /%/.test(r.querySelector(".ah-ring-goal")?.textContent ?? "")).length,
-      leereAria: ringe.filter((r) => !(r.querySelector("svg")?.getAttribute("aria-label"))).length,
+      leereAria: ringe.filter((r) => !(r.querySelector(".ah-ring-figure")?.getAttribute("aria-label"))).length,
     };
   `);
   if (m === null) {
