@@ -260,7 +260,7 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "tabelle", hauptstelle: ".ah-table td", blatt: [300, 520],
+    name: "tabelle", hauptstelle: ".ah-table td", blatt: [300, 600],
     async stelle(cdp) {
       await frisch(cdp);
       await metrik(cdp, METRIK_RUHEPULS);
@@ -275,14 +275,14 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "notiz-block", hauptstelle: ".ah-block .ah-stat-value", blatt: [330, 300],
+    name: "notiz-block", hauptstelle: ".markdown-preview-view .ah-block .ah-stat-value", blatt: [330, 300],
     async stelle(cdp) {
       await frisch(cdp);
       await legeNotiz(cdp, NOTIZ, readFileSync(join(cwd(), LISTING, NOTIZ), "utf-8"));
       await oeffneNotiz(cdp, NOTIZ, { mode: "preview" });
-      erwarte(await pollUntil<boolean>(cdp, `return ${INHALT}.querySelectorAll(".ah-block .ah-stat-value").length === 4;`, 10_000, 250), "Codeblock zeigt keine vier Kennzahlen");
-      erwarte(!(await cdp.evaluate<boolean>(`return !!${INHALT}.querySelector(".ah-block-msg");`)), "Codeblock zeigt eine Meldung statt der Werte");
-      await imBlatt(cdp, ".ah-block .ah-stat-value", 4);
+      erwarte(await pollUntil<boolean>(cdp, `return ${INHALT}.querySelectorAll(".markdown-preview-view .ah-block .ah-stat-value").length === 4;`, 10_000, 250), "Codeblock zeigt keine vier Kennzahlen");
+      erwarte(!(await cdp.evaluate<boolean>(`return !!${INHALT}.querySelector(".markdown-preview-view .ah-block-msg");`)), "Codeblock zeigt eine Meldung statt der Werte");
+      await imBlatt(cdp, ".markdown-preview-view .ah-block .ah-stat-value", 4);
     },
   },
   {
@@ -358,7 +358,7 @@ async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
     {
       key: "Kachel", kind: "key", target: "Steps", halt: 0.6,
       aktion: async () => {
-        await klick("Kachel", kachel, `${PANEL}?.querySelector(".ah-detail-chart .ah-chart-line")`)();
+        await klick("Kachel", kachel, `${PANEL}?.querySelector(".ah-detail-chart .ah-chart")`)();
         await achsenLesbar(cdp, ".ah-detail-chart");
         await imBlatt(cdp, ".ah-detail-head");
         await imBlatt(cdp, ".ah-range-btn", 4);
