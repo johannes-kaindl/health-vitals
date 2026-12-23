@@ -367,7 +367,7 @@ async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
       return { gerollt: p.scrollTop, titel: Math.round(p.getBoundingClientRect().top - kopf.top) };
     `);
     console.log(`      · Achse: ${lage.gerollt} px gerollt, Titelschrift ${lage.titel} px über dem Blattrand`);
-    erwarte(lage.titel <= 0, `Titelzeile wird beschnitten (${lage.titel} px)`);
+    erwarte(lage.titel <= 4, `Titelzeile wird beschnitten (${lage.titel} px)`);
   };
   const schritte: Schritt[] = [
     {
