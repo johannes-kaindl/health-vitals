@@ -361,11 +361,13 @@ async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
       const unten = Math.max(...[...p.querySelectorAll(".ah-detail-chart .ah-axis-x .ah-axis-label")].map((e) => e.getBoundingClientRect().bottom));
       p.scrollTop += Math.max(0, Math.ceil(unten - p.getBoundingClientRect().bottom));
       await new Promise((r) => setTimeout(r, 100));
-      const kopf = p.querySelector(".ah-detail-head").getBoundingClientRect();
+      const bereich = document.createRange();
+      bereich.selectNodeContents(p.querySelector(".ah-detail-head").firstElementChild);
+      const kopf = bereich.getBoundingClientRect();
       return { gerollt: p.scrollTop, titel: Math.round(p.getBoundingClientRect().top - kopf.top) };
     `);
-    console.log(`      · Achse: ${lage.gerollt} px gerollt, Titelzeile ${lage.titel} px über dem Blattrand`);
-    erwarte(lage.titel <= 8, `Titelzeile wird beschnitten (${lage.titel} px)`);
+    console.log(`      · Achse: ${lage.gerollt} px gerollt, Titelschrift ${lage.titel} px über dem Blattrand`);
+    erwarte(lage.titel <= 0, `Titelzeile wird beschnitten (${lage.titel} px)`);
   };
   const schritte: Schritt[] = [
     {
