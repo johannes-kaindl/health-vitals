@@ -70,7 +70,7 @@ Alle Werte sind erfunden (`fixture/make-health-cache.mjs`). Der Treiber prüft v
 | `tabelle` | Aufgeklappte „Values“ von Resting Heart Rate, 1M (Ersatz, falls `workouts` nicht in die Kachel passt). |
 | `notiz-block` | Die Notiz `fixture/listing/Heart notes.md` in der Leseansicht: vier Kennzahlen aus dem Codeblock. |
 | `tagesnotiz` | Die Notiz des Aufnahmetags im Quelltext mit den `health_*`-Feldern, geschrieben vom echten Befehl. Dafür erzeugt der Generator für diese eine Aufnahme Daten bis zum Aufnahmetag (zweites Argument, gleicher Seed). |
-| `metrik-jahr/` | Sequenz: Favoriten, Klick auf die Kachel „Resting Heart Rate“, Klick auf „1Y“. Blatt 420 × 316; die Klickstellen stehen in `sequenz.json` (`herkunft.klicks`, `herkunft.stellen`). |
+| `metrik-jahr/` | Sequenz: Favoriten, Klick auf die Kachel „Steps“, Klick auf „1Y“. Blatt 340 × 316; die Klickstellen stehen in `sequenz.json` (`herkunft.klicks`, `herkunft.stellen`). |
 
 ```bash
 npm run build && npm run shots -- --setup

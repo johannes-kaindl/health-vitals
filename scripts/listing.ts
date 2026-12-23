@@ -16,7 +16,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { argv, cwd, exit } from "node:process";
+import { argv, cwd, env, exit } from "node:process";
 
 import { type Cdp, attachTo, bereiteInstanzVor, closeExtraLeaves, pollUntil, requireVisible } from "../../../tools/obsidian-cdp/cdp.js";
 import { bereichSetzen, dunkelBereit, herkunftAus, nimmMotiv, sequenzSchrift, type Herkunft, type Motiv } from "../../../tools/obsidian-cdp/listing.js";
@@ -35,8 +35,8 @@ const LISTING = `${FIXTURE}/listing`;
 const NOTIZ = "Heart notes.md";
 /** Vier Bildpunkte je CSS-Pixel bei Zoom 1. */
 const DICHTE = 4;
-/** Sequenz: 420 × 316 CSS-Pixel. Höher darf das Blatt nicht sein, sonst fällt die Achsenschrift (12 px) im Clip unter 26 px. */
-const SEQUENZ = { name: "metrik-jahr", breite: 420, hoehe: 316 };
+/** Sequenz: höher als 316 CSS-Pixel darf das Blatt nicht sein, sonst fällt die Achsenschrift (12 px) im Clip unter 26 px; schmal, damit das Diagramm samt Achse darunter Platz hat. */
+const SEQUENZ = { name: "metrik-jahr", breite: 340, hoehe: 316 };
 const FAVORITEN = ["HKQuantityTypeIdentifierStepCount", METRIK_RUHEPULS, METRIK_SCHLAF];
 const KONFIG = ["theme", "cssTheme", "showRibbon", "readableLineLength", "showInlineTitle"];
 
@@ -89,6 +89,25 @@ async function textDa(cdp: Cdp, selektor: string, teile: string[]): Promise<void
   for (const t of teile) erwarte(text.includes(t), `${selektor}: „${t}“ fehlt (steht: ${text.slice(0, 200)})`);
 }
 
+/**
+ * Nur zur Fehlersuche: bei rotem Motiv ein Bild des ganzen Fensters und die Maße des Blatts in den Ordner `LISTING_DIAGNOSE`
+ * (außerhalb des Repos). Das ist kein Ergebnisbild, clipwerk holt aus `out/listing/`.
+ */
+async function diagnose(cdp: Cdp, name: string): Promise<void> {
+  const ordner = env.LISTING_DIAGNOSE;
+  if (!ordner) return;
+  const lage = await cdp.evaluate<string>(`
+    const inhalt = ${INHALT};
+    const a = inhalt.getBoundingClientRect();
+    const zeilen = [".okit-hub-tabs", ".ah-ring", ".ah-tile", ".ah-detail-head", ".ah-axis-x", ".ah-table td", ".ah-block", ".ah-block-msg", ".ah-stat-value", ".markdown-preview-view"]
+      .map((s) => [s, [...inhalt.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0).slice(0, 4).map((e) => { const r = e.getBoundingClientRect(); return [r.left - a.left, r.top - a.top, r.width, r.height].map(Math.round).join(","); })]);
+    return JSON.stringify({ view: app.workspace.activeLeaf.view.getViewType(), blatt: [a.width, a.height].map(Math.round), text: inhalt.textContent.slice(0, 200), elemente: Object.fromEntries(zeilen.filter(([, v]) => v.length)) });
+  `);
+  console.log(`      · Diagnose ${name}: ${lage}`);
+  const bild = await cdp.send("Page.captureScreenshot", { format: "png" }) as { result?: { data?: string } };
+  if (bild.result?.data) writeFileSync(join(ordner, `${name}.png`), Buffer.from(bild.result.data, "base64"));
+}
+
 // --- Zustände ----------------------------------------------------------------
 
 /** Frische Ansicht: Zeitraum, Metrik, Vergleich und Rollstand stehen wie beim ersten Öffnen. */
@@ -120,10 +139,10 @@ async function uebersicht(cdp: Cdp): Promise<void> {
   await rolleZu(cdp, null);
 }
 
-async function favoritenBlick(cdp: Cdp): Promise<void> {
+async function favoritenBlick(cdp: Cdp, mindestens = 3): Promise<void> {
   await uebersicht(cdp);
   await rolleZu(cdp, ".ah-fav-section");
-  await imBlatt(cdp, ".ah-fav-section .ah-tile", 3);
+  await imBlatt(cdp, ".ah-fav-section .ah-tile", mindestens);
   await textDa(cdp, ".ah-fav-section .ah-tile-name", ["Steps", "Resting Heart Rate", "Sleep"]);
 }
 
@@ -205,7 +224,7 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "ergebnis", hauptstelle: ".ah-tile-value", blatt: [370, 540],
+    name: "ergebnis", hauptstelle: ".ah-tile-value", blatt: [420, 600],
     async stelle(cdp) {
       await uebersicht(cdp);
       await imBlatt(cdp, ".ah-ring", 3);
@@ -214,14 +233,14 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "nachher", hauptstelle: ".ah-tile-value", blatt: [370, 320],
+    name: "nachher", hauptstelle: ".ah-tile-value", blatt: [370, 400],
     async stelle(cdp) {
       await favoritenBlick(cdp);
       await keinUeberlauf(cdp);
     },
   },
   {
-    name: "ringe", hauptstelle: ".ah-ring-value", blatt: [370, 260],
+    name: "ringe", hauptstelle: ".ah-ring-value", blatt: [420, 320],
     async stelle(cdp) {
       await uebersicht(cdp);
       await imBlatt(cdp, ".ah-ring", 3);
@@ -241,7 +260,7 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "tabelle", hauptstelle: ".ah-table td", blatt: [300, 300],
+    name: "tabelle", hauptstelle: ".ah-table td", blatt: [300, 520],
     async stelle(cdp) {
       await frisch(cdp);
       await metrik(cdp, METRIK_RUHEPULS);
@@ -309,11 +328,11 @@ const MOTIVE: Motiv<Cdp>[] = VORLAGEN.map((v) => ({
 
 // --- Sequenz -----------------------------------------------------------------
 
-/** Übersicht → Kachel „Resting Heart Rate“ → Zeitraum 1Y. Geschrieben wird erst, wenn beide Ansichten geprüft sind. */
+/** Übersicht → Kachel „Steps“ → Zeitraum 1Y. Geschrieben wird erst, wenn beide Ansichten geprüft sind. */
 async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
   await frisch(cdp);
   const box: Rect = await bereichSetzen(cdp, SEQUENZ.breite, SEQUENZ.hoehe);
-  await favoritenBlick(cdp);
+  await favoritenBlick(cdp, 1);
   await zeigerWeg(cdp);
   await sleep(400);
   const klicks: { key: string; x: number; y: number }[] = [];
@@ -333,11 +352,11 @@ async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
     erwarte(await pollUntil<boolean>(cdp, `return Boolean(${fertig});`, 5_000, 100), `${key}: Klick ohne Wirkung`);
     await sleep(400);
   };
-  const kachel = `[...${INHALT}.querySelectorAll(".ah-fav-section .ah-tile")].find((e) => e.querySelector(".ah-tile-name")?.textContent === "Resting Heart Rate")`;
+  const kachel = `[...${INHALT}.querySelectorAll(".ah-fav-section .ah-tile")].find((e) => e.querySelector(".ah-tile-name")?.textContent === "Steps")`;
   const jahr = `${PANEL}?.querySelectorAll(".ah-range-bar .ah-range-btn")[2]`;
   const schritte: Schritt[] = [
     {
-      key: "Kachel", kind: "key", target: "Resting Heart Rate", halt: 0.6,
+      key: "Kachel", kind: "key", target: "Steps", halt: 0.6,
       aktion: async () => {
         await klick("Kachel", kachel, `${PANEL}?.querySelector(".ah-detail-chart .ah-chart-line")`)();
         await achsenLesbar(cdp, ".ah-detail-chart");
@@ -404,6 +423,7 @@ async function main(): Promise<void> {
         } catch (e) {
           fehler++;
           console.log(`  ✗ ${name}: ${(e as Error).message}`);
+          await diagnose(cdp, name).catch((d: Error) => console.log(`      · Diagnose scheitert: ${d.message}`));
         } finally {
           if (name === "vorher") erwarte(await cacheBeiseite(cdp, false), "Cache nicht zurückgelegt: npm run shots -- --setup");
         }
