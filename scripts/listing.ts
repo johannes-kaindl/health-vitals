@@ -354,13 +354,26 @@ async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
   };
   const kachel = `[...${INHALT}.querySelectorAll(".ah-fav-section .ah-tile")].find((e) => e.querySelector(".ah-tile-name")?.textContent === "Steps")`;
   const jahr = `${PANEL}?.querySelectorAll(".ah-range-bar .ah-range-btn")[2]`;
+  /** Im niedrigen Blatt fehlen der Achse unter dem Diagramm ein paar Pixel; um genau diese rollen, der Titel muss dabei lesbar bleiben. */
+  const achseInsBlatt = async (): Promise<void> => {
+    const lage = await cdp.evaluate<{ gerollt: number; titel: number }>(`
+      const p = ${PANEL};
+      const unten = Math.max(...[...p.querySelectorAll(".ah-detail-chart .ah-axis-x .ah-axis-label")].map((e) => e.getBoundingClientRect().bottom));
+      p.scrollTop += Math.max(0, Math.ceil(unten - p.getBoundingClientRect().bottom));
+      await new Promise((r) => setTimeout(r, 100));
+      const kopf = p.querySelector(".ah-detail-head").getBoundingClientRect();
+      return { gerollt: p.scrollTop, titel: Math.round(p.getBoundingClientRect().top - kopf.top) };
+    `);
+    console.log(`      · Achse: ${lage.gerollt} px gerollt, Titelzeile ${lage.titel} px über dem Blattrand`);
+    erwarte(lage.titel <= 8, `Titelzeile wird beschnitten (${lage.titel} px)`);
+  };
   const schritte: Schritt[] = [
     {
       key: "Kachel", kind: "key", target: "Steps", halt: 0.6,
       aktion: async () => {
         await klick("Kachel", kachel, `${PANEL}?.querySelector(".ah-detail-chart .ah-chart")`)();
+        await achseInsBlatt();
         await achsenLesbar(cdp, ".ah-detail-chart");
-        await imBlatt(cdp, ".ah-detail-head");
         await imBlatt(cdp, ".ah-range-btn", 4);
       },
     },
@@ -368,8 +381,8 @@ async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
       key: "1Y", kind: "key", target: "1Y", halt: 0.6,
       aktion: async () => {
         await klick("1Y", jahr, `${PANEL}?.querySelector(".ah-range-btn.is-active")?.textContent === "1Y" && ${PANEL}.querySelector(".ah-detail-range")?.textContent.includes("W")`)();
+        await achseInsBlatt();
         await achsenLesbar(cdp, ".ah-detail-chart");
-        await imBlatt(cdp, ".ah-detail-head");
       },
     },
   ];
