@@ -10,7 +10,7 @@ Obsidian-Plugin, das **Apple-Health-Exports** einliest und die Daten im Vault du
 
 Kein HealthKit-Zugriff — Obsidian läuft in Electron, HealthKit ist eine native iOS/macOS-API. Das Plugin arbeitet mit der Export-Datei, die du dir aus der Health-App schickst.
 
-<p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/overview.png" width="820" alt="Das Health-Vitals-Dashboard in Obsidian: Favoriten-Kacheln für Schritte, Ruhepuls und Schlaf mit Sparklines, darunter die aufgeklappte Kategorie Aktivität"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/hero-clip.webp" width="800" alt="Die Übersicht von Health Vitals (englische Oberfläche) mit Kacheln für Schritte, Ruhepuls und Schlaf; ein Klick auf „Steps“ öffnet das Balkendiagramm über drei Monate, ein Klick auf „1Y“ stellt es auf ein Jahr um"></p>
 
 ## Features
 
@@ -65,6 +65,8 @@ Command-Palette → **„Health Vitals: Dashboard öffnen"** (oder das Ribbon-Ic
 - **Workouts** — Workouts pro Monat als Balken, darunter die letzten Einheiten mit Typ, Datum und Dauer.
 
 Charts sind handgezeichnetes SVG ohne Chart-Library und nutzen ausschließlich Obsidian-Theme-Variablen — sie passen sich also jedem Theme (hell/dunkel/ Community) an.
+
+<img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/overview.png" width="820" alt="Das Health-Vitals-Dashboard in Obsidian: Favoriten-Kacheln für Schritte, Ruhepuls und Schlaf mit Sparklines, darunter die aufgeklappte Kategorie Aktivität">
 
 <img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/detail-chart.png" width="820" alt="Detailansicht des Ruhepulses über drei Monate: Linie mit Min-Max-Band, beschriftete Achsen, gestrichelte Wochenanfänge und darunter Mittelwert, Minimum, Maximum und letzter Wert">
 

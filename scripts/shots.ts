@@ -183,7 +183,7 @@ async function statusleiste(cdp: Cdp, sichtbar: boolean): Promise<void> {
 
 interface Shot {
   name: string;
-  klasse: "hero" | "feature" | "detail";
+  klasse: "feature" | "detail";
   /** Nimmt selbst auf: Nur so kann ein Shot entscheiden, ob er ein hohes Fenster braucht
    *  (siehe `schussHoch`) oder das ganze Fenster zeigt. Ein Rückgabewert `null` heißt
    *  „Zustand kam nicht zustande" — und niemals „nimm halt irgendwas auf". */
@@ -193,7 +193,7 @@ interface Shot {
 const SHOTS: Shot[] = [
   {
     name: "overview.png",
-    klasse: "hero",
+    klasse: "feature",
     async run(cdp) {
       if (!(await dashboard(cdp))) return null;
       await favoriten(cdp, [
@@ -205,7 +205,7 @@ const SHOTS: Shot[] = [
       await tab(cdp, 0);
       await ruhe(cdp);
       // Das ganze Fenster in voller Breite, aber nur bis zum letzten Inhalt: Die
-      // Einbettung in Obsidian (Titelleiste, Tabs, Ribbon) gehört zum Hero — sie sagt dem
+      // Einbettung in Obsidian (Titelleiste, Tabs, Ribbon) gehört dazu — sie sagt dem
       // Leser, wo er das findet. Der leere Rest des Fensters darunter gehört nicht dazu;
       // ein Bild, das zu einem Drittel aus Weißraum besteht, besteht jede Prüfung und
       // wirkt trotzdem wie ein Fehler.

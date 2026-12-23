@@ -8,7 +8,7 @@ An Obsidian plugin that reads **Apple Health exports** and makes the data search
 
 No HealthKit access — Obsidian runs in Electron, and HealthKit is a native iOS/macOS API. This plugin works with the export file you send yourself from the Health app.
 
-<p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/overview.png" width="820" alt="The Health Vitals dashboard in Obsidian: favourite tiles for steps, resting heart rate and sleep with sparklines, below them the Activity category expanded"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/hero-clip.webp" width="800" alt="The Health Vitals overview with tiles for steps, resting heart rate and sleep; a click on Steps opens its bar chart over three months, then a click on 1Y switches the chart to one year"></p>
 
 ## Features
 
@@ -61,6 +61,8 @@ Command palette → **"Health Vitals: Open dashboard"** (or the ribbon icon). Th
 - **Overview** — one tile per metric with a headline figure and a sparkline. Metrics can be pinned to the top as favourites with a star (this is remembered); the rest is grouped by category and collapsible.
 - **Detail** — clicking a tile opens the time series: period presets 1M / 3M / 1Y / All, with the matching figures below. Long periods are bucketed automatically (days → weeks → months) to keep the chart readable. Below that, a value table with the underlying rows can be expanded; its contents can be copied to the clipboard or written as a Markdown or CSV file into a vault folder of your choice (see "Privacy").
 - **Workouts** — workouts per month as bars, with a monthly summary (count, distance, active energy burned) above them and the most recent sessions listed below by type, date, duration, distance and active energy — distance shows "—" for workouts that don't have one, such as strength training.
+
+<img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/overview.png" width="820" alt="The Health Vitals dashboard in Obsidian: favourite tiles for steps, resting heart rate and sleep with sparklines, below them the Activity category expanded">
 
 <img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/detail-chart.png" width="820" alt="Detail view of resting heart rate over three months: a line with a min/max band, labelled axes, dashed week starts, and average, minimum, maximum and last value below">
 
