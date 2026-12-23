@@ -260,10 +260,10 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "tabelle", hauptstelle: ".ah-table td", blatt: [300, 600],
+    name: "tabelle", hauptstelle: ".ah-table td", blatt: [230, 520],
     async stelle(cdp) {
       await frisch(cdp);
-      await metrik(cdp, METRIK_RUHEPULS);
+      await metrik(cdp, "HKQuantityTypeIdentifierStepCount");
       await zeitraum(cdp, ZEITRAUM.einMonat);
       await cdp.evaluate(`
         const p = ${PANEL};
