@@ -1,7 +1,7 @@
-# Heart notes
+# Step notes
 
 ```health-vitals
-metric: RestingHeartRate
+metric: StepCount
 range: 3M
 kind: value
 ```

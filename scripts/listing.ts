@@ -32,11 +32,11 @@ import {
 const OUT_DIR = "out/listing";
 const FIXTURE = "docs/images/fixture";
 const LISTING = `${FIXTURE}/listing`;
-const NOTIZ = "Heart notes.md";
+const NOTIZ = "Step notes.md";
 /** Vier Bildpunkte je CSS-Pixel bei Zoom 1. */
 const DICHTE = 4;
 /** Sequenz: höher als 316 CSS-Pixel darf das Blatt nicht sein, sonst fällt die Achsenschrift (12 px) im Clip unter 26 px; schmal, damit das Diagramm samt Achse darunter Platz hat. */
-const SEQUENZ = { name: "metrik-jahr", breite: 340, hoehe: 316 };
+const SEQUENZ = { name: "metrik-jahr", breite: 740, hoehe: 316 };
 const FAVORITEN = ["HKQuantityTypeIdentifierStepCount", METRIK_RUHEPULS, METRIK_SCHLAF];
 const KONFIG = ["theme", "cssTheme", "showRibbon", "readableLineLength", "showInlineTitle"];
 
@@ -240,30 +240,30 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "ringe", hauptstelle: ".ah-ring-value", blatt: [420, 320],
+    name: "ringe", hauptstelle: ".ah-ring-value", blatt: [200, 420],
     async stelle(cdp) {
       await uebersicht(cdp);
-      await imBlatt(cdp, ".ah-ring", 3);
+      await imBlatt(cdp, ".ah-ring", 1);
       await textDa(cdp, ".ah-ring-goal", ["of "]);
     },
   },
   {
-    name: "workouts", hauptstelle: ".ah-workout-total", blatt: [300, 420],
+    name: "workouts", hauptstelle: ".ah-workout-total", blatt: [190, 420],
     async stelle(cdp) {
       await frisch(cdp);
       await tab(cdp, 2);
       await ruhe(cdp);
       await rolleZu(cdp, null);
       await textDa(cdp, ".ah-workout-total", ["workouts"]);
-      await imBlatt(cdp, ".ah-workout-total");
+      await achsenLesbar(cdp, ".ah-detail-chart");
       await imBlatt(cdp, ".ah-chart-bar", 6);
     },
   },
   {
-    name: "tabelle", hauptstelle: ".ah-table td", blatt: [230, 520],
+    name: "tabelle", hauptstelle: ".ah-table td", blatt: [190, 520],
     async stelle(cdp) {
       await frisch(cdp);
-      await metrik(cdp, "HKQuantityTypeIdentifierStepCount");
+      await metrik(cdp, METRIK_SCHLAF);
       await zeitraum(cdp, ZEITRAUM.einMonat);
       await cdp.evaluate(`
         const p = ${PANEL};
@@ -275,14 +275,14 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "notiz-block", hauptstelle: ".markdown-preview-view .ah-block .ah-stat-value", blatt: [330, 300],
+    name: "notiz-block", hauptstelle: ".markdown-preview-view .ah-block .ah-stat-value", blatt: [220, 380],
     async stelle(cdp) {
       await frisch(cdp);
       await legeNotiz(cdp, NOTIZ, readFileSync(join(cwd(), LISTING, NOTIZ), "utf-8"));
       await oeffneNotiz(cdp, NOTIZ, { mode: "preview" });
       erwarte(await pollUntil<boolean>(cdp, `return ${INHALT}.querySelectorAll(".markdown-preview-view .ah-block .ah-stat-value").length === 4;`, 10_000, 250), "Codeblock zeigt keine vier Kennzahlen");
       erwarte(!(await cdp.evaluate<boolean>(`return !!${INHALT}.querySelector(".markdown-preview-view .ah-block-msg");`)), "Codeblock zeigt eine Meldung statt der Werte");
-      await imBlatt(cdp, ".markdown-preview-view .ah-block .ah-stat-value", 4);
+      await imBlatt(cdp, ".markdown-preview-view .ah-block .ah-stat-value", 1);
     },
   },
   {
@@ -332,7 +332,7 @@ const MOTIVE: Motiv<Cdp>[] = VORLAGEN.map((v) => ({
 async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
   await frisch(cdp);
   const box: Rect = await bereichSetzen(cdp, SEQUENZ.breite, SEQUENZ.hoehe);
-  await favoritenBlick(cdp, 1);
+  await favoritenBlick(cdp, 3);
   await zeigerWeg(cdp);
   await sleep(400);
   const klicks: { key: string; x: number; y: number }[] = [];
