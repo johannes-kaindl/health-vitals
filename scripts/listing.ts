@@ -248,18 +248,6 @@ const VORLAGEN: Vorlage[] = [
     },
   },
   {
-    name: "workouts", hauptstelle: ".ah-workout-total", blatt: [200, 420],
-    async stelle(cdp) {
-      await frisch(cdp);
-      await tab(cdp, 2);
-      await ruhe(cdp);
-      await rolleZu(cdp, null);
-      await textDa(cdp, ".ah-workout-total", ["workouts"]);
-      await achsenLesbar(cdp, ".ah-detail-chart");
-      await imBlatt(cdp, ".ah-chart-bar", 6);
-    },
-  },
-  {
     name: "tabelle", hauptstelle: ".ah-table td", blatt: [200, 520],
     async stelle(cdp) {
       await frisch(cdp);
