@@ -21,3 +21,7 @@ node_modules/
 
 # Bundle des Aufnahme-Treibers (esbuild, npm run shots)
 .shots.mjs
+
+# Store-Aufnahmen und Bundle ihres Treibers (npm run listing)
+.listing.mjs
+out/

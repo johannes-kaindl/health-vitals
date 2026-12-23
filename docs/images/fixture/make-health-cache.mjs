@@ -30,7 +30,7 @@
  * Tief/Kern/REM. Das ist kein Zierrat — es ist der Fall, für den das Plugin die neutrale
  * Färbung und die Hinweiszeile hat, und ein Fixture ohne ihn könnte beides nie zeigen.
  *
- * Aufruf (durch `buildVault`, `VaultSpec.generator`): `node make-health-cache.mjs <vaultDir>`
+ * Aufruf (durch `buildVault`, `VaultSpec.generator`): `node make-health-cache.mjs <vaultDir> [bis]`
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -38,7 +38,16 @@ import { join } from "node:path";
 
 const PLUGIN_ID = "health-vitals";
 const VON = "2024-01-01";
-const BIS = "2026-06-30";
+/**
+ * Ende der Daten. Vorgabe fest (die README- und Store-Bilder altern nicht). Ein zweites Argument verlängert sie: der Befehl
+ * „Werte in die heutige Daily Note schreiben“ braucht den Aufnahmetag, `scripts/listing.ts` nutzt das für genau dieses Bild.
+ * Seed, Zahlen und „liest keine Datei“ bleiben gleich.
+ */
+const BIS = process.argv[3] ?? "2026-06-30";
+if (!/^\d{4}-\d{2}-\d{2}$/.test(BIS) || BIS < "2026-06-30") {
+  console.error("Enddatum: YYYY-MM-DD, nicht vor 2026-06-30");
+  process.exit(1);
+}
 /**
  * Ab hier liefert das Gerät Schlafphasen; davor nur „unbestimmt" (vor watchOS 9 — hier
  * gelesen als Gerätewechsel in der Mitte des Zeitraums).

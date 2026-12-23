@@ -52,6 +52,31 @@ npm run shots:check                                 # Bild-Standard prüfen
 
 Nach `--setup` muss Obsidian **neu starten**: Der Aufbau ersetzt Notizen, Layout und Plugin-Einstellungen, und ein laufendes Obsidian hält den alten Stand im Speicher und schreibt ihn zurück.
 
+## Store listing
+
+Die Store-Bilder und der README-Clip entstehen in clipwerk aus Aufnahmen dieses Repos, die `scripts/listing.ts` macht (`npm run listing`). Er teilt die Zustände mit `shots.ts` über `scripts/motive.ts` und fasst die Bilder oben nie an. Die Ausgabe (`out/listing/`) ist nicht getrackt; neben jedem Bild liegt eine JSON mit Maßen, Schriftgröße der Hauptstelle, Commit, Versionen und Datum.
+
+Zustand: Standard-Theme dunkel, englische Oberfläche, keine Seitenleisten, kein Ribbon, keine Statusleiste, Zoom 1 und vier Bildpunkte je CSS-Pixel. **Das Blatt ist schmal** (290 bis 420 CSS-Pixel, wie in einer Seitenleiste): Die Achsen der Diagramme sind HTML in 12 px und wachsen nicht mit dem Zoom, nur ein schmales Blatt macht sie im fertigen Bild lesbar. Keine eigene CSS-Schriftvergrößerung.
+
+Alle Werte sind erfunden (`fixture/make-health-cache.mjs`). Der Treiber prüft vorher, dass der Cache im Vault byte-gleich dem des Generators ist. Er stellt Cache, `data.json`, Einstellungen und Notizen am Ende wieder her. Ein Motiv, dessen Prüfung rot ist, schreibt kein Bild.
+
+| Aufnahme | Muss zeigen (geprüft) |
+|---|---|
+| `bedienung` | Detail „Sleep“, 1M: Titel, vier Zeiträume, darunter „Sleep stages“ mit Deep, Core, REM; Achsenbeschriftungen ohne Überlappung, ganz im Blatt; keine Hinweiszeile. |
+| `ergebnis` | Übersicht von oben: drei Ringe und die drei Favoriten-Kacheln Steps, Resting Heart Rate, Sleep. |
+| `vorher`, `nachher` | Import-Bildschirm „No data yet“ mit „Choose export“ (Cache für die Aufnahme beiseitegelegt); die drei Favoriten-Kacheln. |
+| `ringe` | Die drei Ringe mit Wert und Ziel. |
+| `workouts` | Tab „Workouts“: Balken je Monat und die Monatszeile. |
+| `tabelle` | Aufgeklappte „Values“ von Resting Heart Rate, 1M (Ersatz, falls `workouts` nicht in die Kachel passt). |
+| `notiz-block` | Die Notiz `fixture/listing/Heart notes.md` in der Leseansicht: vier Kennzahlen aus dem Codeblock. |
+| `tagesnotiz` | Die Notiz des Aufnahmetags im Quelltext mit den `health_*`-Feldern, geschrieben vom echten Befehl. Dafür erzeugt der Generator für diese eine Aufnahme Daten bis zum Aufnahmetag (zweites Argument, gleicher Seed). |
+| `metrik-jahr/` | Sequenz: Favoriten, Klick auf die Kachel „Resting Heart Rate“, Klick auf „1Y“. Blatt 420 × 316; die Klickstellen stehen in `sequenz.json` (`herkunft.klicks`, `herkunft.stellen`). |
+
+```bash
+npm run build && npm run shots -- --setup
+npm run listing -- --port <port>                    # alles; --only bedienung für eine Auswahl
+```
+
 ## Offen
 
 _(nichts — fehlt ein Bild, gehört es mit Begründung hierher, nicht stillschweigend gestrichen. `shots:check` meldet es dann bei jedem Lauf.)_
