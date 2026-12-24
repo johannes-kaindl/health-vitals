@@ -1033,6 +1033,21 @@ async function pruefeRinge(cdp: Cdp): Promise<void> {
     unmeasured("Ringe — drei Ringe mit Fläche und Text", "keine Ringe in der Übersicht (Cache ohne ActivitySummary?)");
     return;
   }
+  // Hover über jeden Ring: ein TypeError im Tooltip-Weg fiele sonst nirgends auf.
+  const fehler: string[] = [];
+  cdp.on("Runtime.exceptionThrown", (p) => fehler.push(JSON.stringify(p).slice(0, 300)));
+  cdp.on("Runtime.consoleAPICalled", (p) => { const t = JSON.stringify(p); if (/TypeError/.test(t)) fehler.push(t.slice(0, 300)); });
+  await cdp.send("Runtime.enable");
+  const mitten = await cdp.evaluate<{ x: number; y: number }[]>(`
+    return Array.from(document.querySelectorAll(".ah-dashboard .ah-ring")).map((r) => { r.scrollIntoView({ block: "center" }); const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+  `);
+  for (const m2 of mitten) {
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: m2.x, y: m2.y });
+    await new Promise((r) => setTimeout(r, 900));
+  }
+  const tooltip = await cdp.evaluate<string>(`return document.querySelector(".tooltip")?.textContent ?? "";`);
+  console.log(`  Ringe: ${mitten.length} angefahren, Tooltip „${tooltip}“, TypeError/Ausnahmen: ${fehler.length}${fehler.length ? " " + fehler.join(" | ") : ""}`);
+  if (fehler.length) { record("Ringe — drei Ringe mit Fläche und Text", false, `Fehler beim Hover: ${fehler.join(" | ")}`); return; }
   record(
     "Ringe — drei Ringe mit Fläche und Text",
     m.ringe === 3 && m.flaechen.every((f) => f > 0) && m.texte === 3 && m.leereAria === 0,
