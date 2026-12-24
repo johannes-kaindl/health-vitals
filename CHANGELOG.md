@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Hovering the activity rings no longer throws an error.
+
 ## [0.14.2] — 2026-12-23
 
 ### Changed
