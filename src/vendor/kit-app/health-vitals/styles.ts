@@ -1,6 +1,7 @@
-// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Die eigenen Regeln der App. Reines Literal: das Plugin erzeugt `styles.css` daraus (zusammen mit `HUB_CSS` und `COLLAPSIBLE_CSS`). Nur Theme-Variablen, Präfix `ah-`; keine Backticks in Kommentaren.
-export const HEALTH_VITALS_CSS = `
+import { DROPDOWN_MEASURE_CSS } from "../../kit-obsidian/dropdown-measure";
+export const HEALTH_VITALS_CSS = DROPDOWN_MEASURE_CSS + `
 /* Health Vitals — Dashboard. Nur Theme-Variablen, Präfix ah-. */
 .ah-dashboard { padding: var(--size-4-2); }
 
@@ -71,6 +72,7 @@ export const HEALTH_VITALS_CSS = `
 .ah-rings-head { display: flex; align-items: baseline; gap: var(--size-4-2); }
 .ah-rings-row { display: flex; flex-wrap: wrap; gap: var(--size-4-6); margin-top: var(--size-4-2); }
 .ah-ring { display: flex; flex-direction: column; align-items: center; min-width: 7em; }
+.ah-ring-figure { line-height: 0; }
 .ah-ring-track { stroke: var(--background-modifier-border); }
 .ah-ring-arc { stroke: var(--interactive-accent); }
 .ah-ring.is-closed .ah-ring-label { font-weight: var(--font-semibold); }

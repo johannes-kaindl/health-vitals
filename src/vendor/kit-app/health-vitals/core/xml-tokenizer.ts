@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/core/xml-tokenizer.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/core/xml-tokenizer.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { decodeEntities } from "../../../kit/decode-entities";
 export interface StartTag {
   name: string;

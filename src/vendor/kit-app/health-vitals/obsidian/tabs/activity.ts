@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/obsidian/tabs/activity.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/obsidian/tabs/activity.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { ActivityVM, RingVM } from "../../core/view-model";
 import { t } from "../../../../kit/i18n";
 
@@ -24,12 +24,11 @@ export function renderActivityRings(parent: HTMLElement, vm: ActivityVM): void {
 
 function renderRing(row: HTMLElement, r: RingVM): void {
   const cell = row.createDiv({ cls: `ah-ring ah-ring-${r.id}${r.closed ? " is-closed" : ""}` });
-  const svg = cell.createSvg("svg", {
+  // Der Name sitzt auf einem HTML-Element: Obsidians Tooltip greift jedes `[aria-label]` und ruft `isShown()`, das SVG-Elemente nicht haben (TypeError beim Zeigen).
+  const figure = cell.createDiv({ cls: "ah-ring-figure", attr: { role: "img", "aria-label": t("ring.aria", r.label, r.value, r.goal, r.percent) } });
+  const svg = figure.createSvg("svg", {
     cls: "ah-ring-svg",
-    attr: {
-      viewBox: `0 0 ${SIZE} ${SIZE}`, width: SIZE, height: SIZE, role: "img",
-      "aria-label": t("ring.aria", r.label, r.value, r.goal, r.percent),
-    },
+    attr: { viewBox: `0 0 ${SIZE} ${SIZE}`, width: SIZE, height: SIZE, "aria-hidden": "true" },
   });
   const c = SIZE / 2;
   svg.createSvg("circle", { cls: "ah-ring-track", attr: { cx: c, cy: c, r: RADIUS, "stroke-width": STROKE, fill: "none" } });

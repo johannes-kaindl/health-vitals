@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { Notice, normalizePath, type Plugin } from "obsidian";
 import { readTextOrPrev, replaceTextSafely } from "../../../kit-obsidian/replace-file-safely";
 import type { HealthCache } from "../core/types";
@@ -8,6 +8,7 @@ import { ImportController } from "./import-controller";
 import { pickFile } from "../../../kit-obsidian/file-dialog";
 import { DashboardView, VIEW_TYPE_DASHBOARD, type DashboardHost, type ExportFormat } from "./dashboard-view";
 import { initPluginLanguage } from "../../../kit-obsidian/plugin-language";
+import { createSignal } from "../../../kit/typed-emitter";
 import { validateSettings, oneOf, check, arrayThen, isPlainObject } from "../../../kit/settings_schema";
 import { registerHealthBlock, type CacheRead } from "./codeblock";
 import { writeDailyValues } from "./daily-note";
@@ -50,7 +51,7 @@ function migrateFavorites(favorites: readonly string[]): string[] {
 }
 
 export class HealthVitalsApp implements DashboardHost {
-  private cacheListeners = new Set<() => void>();
+  private readonly cacheChanges = createSignal({ onListenerError: (e) => { console.error("health-vitals: a cache subscriber failed", e); } });
   /** Was der letzte Zugriff auf den Cache fand (Zählwerte, kein Messwert): der Statusbefehl am CLI liest selbst keine Datei. */
   private cacheSeen: Record<string, unknown> | null = null;
   private data: PluginData = validateSettings(DEFAULT_DATA, null);
@@ -91,8 +92,7 @@ export class HealthVitalsApp implements DashboardHost {
 
   /** Block-Host: ein Block meldet sich an, solange er in einer Notiz steht. */
   onCacheChanged(cb: () => void): () => void {
-    this.cacheListeners.add(cb);
-    return () => { this.cacheListeners.delete(cb); };
+    return this.cacheChanges.on(cb);
   }
 
   /** Bewusst ausgelöst, nie automatisch: schreibt in eine Notiz, die dem Nutzer gehört. */
@@ -221,7 +221,7 @@ export class HealthVitalsApp implements DashboardHost {
     if (!written.ok) throw new Error(written.message);
     this.cacheSeen = cacheFacts({ cache, state: "ok" });
     // Offene Notizen mit Codeblöcken zeigen sonst stumm alte Zahlen.
-    for (const cb of [...this.cacheListeners]) cb();
+    this.cacheChanges.emit();
   }
 
   createImportController(onState: (s: ImportState) => void): ImportController {

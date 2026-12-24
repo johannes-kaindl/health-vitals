@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/obsidian/health-source.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/obsidian/health-source.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { baseName } from "../../../kit/rel-path";
 import { Unzip, UnzipInflate } from "fflate";
 import { t } from "../../../kit/i18n";

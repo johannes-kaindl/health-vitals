@@ -1,4 +1,5 @@
-// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/core/aggregator.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/core/aggregator.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+import { round2 } from "../../../kit/num";
 import { policyFor, type Policy } from "./aggregation-policy";
 import { localDay, durationMinutes } from "./apple-date";
 import type { HealthEvent } from "./health-parser";
@@ -16,7 +17,6 @@ const STAND_HOUR_TYPE = "HKCategoryTypeIdentifierAppleStandHour";
 /** Früher als Apple Health selbst existiert (2014): ein Epoch-Artefakt wie "1969-12-30", kein Tag. */
 const EARLIEST_PLAUSIBLE_DAY = "2000-01-01";
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const round = (n: number): number => Math.round(n * 100) / 100;
 
 export class Aggregator {
   private series = new Map<string, SeriesAcc>();
@@ -34,9 +34,9 @@ export class Aggregator {
       // 1969-12-30 mit lauter Nullen): kein Tag, und ein Ziel von 0 trägt keinen Ring.
       if (e.day < EARLIEST_PLAUSIBLE_DAY || e.moveGoalKcal <= 0 || e.exerciseGoalMin <= 0 || e.standGoalHours <= 0) return;
       this.activity[e.day] = {
-        moveKcal: round(e.moveKcal), moveGoalKcal: round(e.moveGoalKcal),
-        exerciseMin: round(e.exerciseMin), exerciseGoalMin: round(e.exerciseGoalMin),
-        standHours: round(e.standHours), standGoalHours: round(e.standGoalHours),
+        moveKcal: round2(e.moveKcal), moveGoalKcal: round2(e.moveGoalKcal),
+        exerciseMin: round2(e.exerciseMin), exerciseGoalMin: round2(e.exerciseGoalMin),
+        standHours: round2(e.standHours), standGoalHours: round2(e.standGoalHours),
       };
       this.touchDay(e.day);
       return;
@@ -130,13 +130,13 @@ export class Aggregator {
       for (const [day, acc] of s.daily) {
         if (s.policy === "measure") {
           const m = acc as MeasureAcc;
-          daily[day] = { min: m.min, max: m.max, avg: round(m.sum / m.count), count: m.count };
+          daily[day] = { min: m.min, max: m.max, avg: round2(m.sum / m.count), count: m.count };
         } else if (s.policy === "sum") {
           const a = acc as SumAcc;
-          daily[day] = { sum: round(a.sum), count: a.count };
+          daily[day] = { sum: round2(a.sum), count: a.count };
         } else {
           const d = acc as DurAcc;
-          daily[day] = { minutes: round(d.minutes), count: d.count };
+          daily[day] = { minutes: round2(d.minutes), count: d.count };
         }
       }
       metrics[type] = { unit: s.unit, policy: s.policy, daily };
@@ -152,14 +152,14 @@ export class Aggregator {
       const stages: Record<string, SleepStageDay> = {};
       for (const n of nights) {
         this.touchDay(n.day);
-        if (n.asleepMin > 0) asleep[n.day] = { minutes: round(n.asleepMin), count: n.count };
-        if (n.inBedMin > 0) inBed[n.day] = { minutes: round(n.inBedMin), count: n.count };
+        if (n.asleepMin > 0) asleep[n.day] = { minutes: round2(n.asleepMin), count: n.count };
+        if (n.inBedMin > 0) inBed[n.day] = { minutes: round2(n.inBedMin), count: n.count };
         stages[n.day] = {
-          core: round(n.stages.core),
-          deep: round(n.stages.deep),
-          rem: round(n.stages.rem),
-          unspecified: round(n.stages.unspecified),
-          awake: round(n.awakeMin),
+          core: round2(n.stages.core),
+          deep: round2(n.stages.deep),
+          rem: round2(n.stages.rem),
+          unspecified: round2(n.stages.unspecified),
+          awake: round2(n.awakeMin),
         };
       }
       if (Object.keys(asleep).length > 0) {

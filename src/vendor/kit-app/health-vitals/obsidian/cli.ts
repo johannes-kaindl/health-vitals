@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The plugin's actions at the Obsidian CLI (`health-vitals:<name>`), under the contract of the kit (`cli-actions`).
 // Each action translates parameters into the call the surface makes and the result into an answer; the work itself is in
 // `core/` and `daily-note.ts`. The answers are English, carry numbers instead of formatted text and do not go through the
@@ -12,7 +12,8 @@ import { rollupSleepStages, STAGE_ORDER } from "../core/sleep-stages";
 import type { HealthCache, Policy } from "../core/types";
 import { allRingsClosed, buildDetailVM, buildOverviewVM, CATEGORY_ORDER } from "../core/view-model";
 import { summarizeWorkouts } from "../core/workout-summary";
-import { CliActionError, cliCount, cliNumberParam, cliStateText, type CliOutcome } from "../../../kit/cli-contract";
+import { CliActionError, cliCount, cliChoiceParam, cliDateParam, cliLimit, cliRequiredChoiceParam, cliStateText, type CliOutcome } from "../../../kit/cli-contract";
+import { parseIsoDay, type DayParts } from "../../../kit/iso-date";
 import { localDate } from "../../../kit/local-stamp";
 import { cliTargetNote, type CliAction, type CliCall } from "../../../kit-obsidian/cli-actions";
 import { dailyNotePath } from "../../../kit-obsidian/daily-notes";
@@ -33,6 +34,11 @@ const ROWS_LIMIT = 14;
 const WORKOUTS_LIMIT = 10;
 const MONTHS_LIMIT = 6;
 const MAX_LIMIT = 1000;
+const METRICS = cliLimit("metrics", { fallback: METRICS_LIMIT, max: MAX_LIMIT });
+const DETAIL_ROWS = cliLimit("rows, the newest ones", { fallback: ROWS_LIMIT, max: MAX_LIMIT });
+const WORKOUTS = cliLimit("workouts, the newest ones", { fallback: WORKOUTS_LIMIT, max: MAX_LIMIT });
+const MONTHS = cliLimit("months, the newest ones", { fallback: MONTHS_LIMIT, max: MAX_LIMIT, name: "months" });
+const DAYS = cliLimit("days, the newest ones", { fallback: ROWS_LIMIT, max: MAX_LIMIT });
 /** The view models also compute chart geometry; the answers drop it, so the size does not matter. */
 const DIMS = { width: 640, height: 160, padding: 20 };
 const RANGES: readonly RangeKey[] = ["1M", "3M", "1Y", "all"];
@@ -76,9 +82,6 @@ async function importedData(host: CliHost): Promise<HealthCache> {
   throw new CliActionError("refused", "nothing has been imported yet", "Choose an export in the dashboard of the plugin.");
 }
 
-const limitOf = (call: CliCall, name: string, fallback: number): number =>
-  cliNumberParam(call.values, name, { fallback, min: 1, max: MAX_LIMIT, whole: true });
-
 const round3 = (n: number | undefined): number | null => (n === undefined ? null : Math.round(n * 1000) / 1000);
 const cell = (raw: string | undefined): number | null => (raw === undefined || raw === "" ? null : Number(raw));
 const shown = (count: number, total: number, word: string): string => `${count} of ${cliCount(total, word)}`;
@@ -86,17 +89,13 @@ const withUnit = (value: number | null, unit: string): string => (value === null
 /** Duration series carry minutes, whatever unit the export named. */
 const unitOf = (policy: Policy, unit: string): string => (policy === "duration" ? "min" : unit);
 
-function categoryOf(value: string | undefined): Category | null {
-  if (value === undefined) return null;
-  const hit = CATEGORY_ORDER.find((c) => c === value.toLowerCase());
-  if (hit) return hit;
-  throw new CliActionError("usage", `unknown category "${value}"`, `category= is one of ${CATEGORY_ORDER.join(", ")}.`);
-}
+const categoryOf = (call: CliCall): Category | null =>
+  cliChoiceParam(call.values, "category", CATEGORY_ORDER, undefined, { ignoreCase: true }) ?? null;
 
 async function listMetrics(host: CliHost, call: CliCall): Promise<CliOutcome> {
-  const category = categoryOf(call.values.category);
+  const category = categoryOf(call);
   const onlyFavorites = call.flags.favorites === true;
-  const limit = limitOf(call, "limit", METRICS_LIMIT);
+  const limit = METRICS.read(call.values);
   const cache = await importedData(host);
   const favorites = host.getFavorites();
   // The order of the overview: favorites first, then the categories.
@@ -132,16 +131,11 @@ function statsData(s: SeriesStats): Record<string, number | null> {
     : { avg_per_day: round3(s.avgPerDay), max_day: round3(s.maxDay), total: round3(s.total) };
 }
 
-function rangeOf(value: string | undefined): RangeKey {
-  if (value === undefined) return "3M";
-  const hit = RANGES.find((r) => r.toLowerCase() === value.toLowerCase());
-  if (hit) return hit;
-  throw new CliActionError("usage", `unknown range "${value}"`, `range= is one of ${RANGES.join(", ")}.`);
-}
+const rangeOf = (call: CliCall): RangeKey => cliChoiceParam<RangeKey>(call.values, "range", RANGES, "3M", { ignoreCase: true });
 
 async function showDetail(host: CliHost, call: CliCall): Promise<CliOutcome> {
-  const range = rangeOf(call.values.range);
-  const limit = limitOf(call, "limit", ROWS_LIMIT);
+  const range = rangeOf(call);
+  const limit = DETAIL_ROWS.read(call.values);
   const cache = await importedData(host);
   const name = call.values.metric ?? "";
   const id = resolveMetricId(cache, name);
@@ -174,8 +168,8 @@ async function showDetail(host: CliHost, call: CliCall): Promise<CliOutcome> {
 }
 
 async function listWorkouts(host: CliHost, call: CliCall): Promise<CliOutcome> {
-  const limit = limitOf(call, "limit", WORKOUTS_LIMIT);
-  const monthLimit = limitOf(call, "months", MONTHS_LIMIT);
+  const limit = WORKOUTS.read(call.values);
+  const monthLimit = MONTHS.read(call.values);
   const cache = await importedData(host);
   const summary = summarizeWorkouts(cache.workouts, limit);
   const months = summary.monthly.slice(-monthLimit).map((m) => ({ month: m.key, count: m.value, distance_km: m.distanceKm, energy_kcal: m.energyKcal }));
@@ -195,7 +189,7 @@ async function listWorkouts(host: CliHost, call: CliCall): Promise<CliOutcome> {
 }
 
 async function listActivity(host: CliHost, call: CliCall): Promise<CliOutcome> {
-  const limit = limitOf(call, "limit", ROWS_LIMIT);
+  const limit = DAYS.read(call.values);
   const cache = await importedData(host);
   const all = Object.entries(cache.activity ?? {}).sort(([a], [b]) => a.localeCompare(b));
   if (all.length === 0) {
@@ -218,8 +212,8 @@ async function listActivity(host: CliHost, call: CliCall): Promise<CliOutcome> {
 }
 
 async function showSleepStages(host: CliHost, call: CliCall): Promise<CliOutcome> {
-  const range = rangeOf(call.values.range);
-  const limit = limitOf(call, "limit", ROWS_LIMIT);
+  const range = rangeOf(call);
+  const limit = DETAIL_ROWS.read(call.values);
   const cache = await importedData(host);
   if (Object.keys(cache.sleepStages ?? {}).length === 0 || !cache.sleepStages || !cache.dateRange) {
     throw new CliActionError("not-found", "the imported data holds no sleep stages", "Import an export with sleep records in the dashboard.");
@@ -246,9 +240,7 @@ async function showSleepStages(host: CliHost, call: CliCall): Promise<CliOutcome
 
 /** `favorite`, both halves. A metric the imported data no longer holds can still be removed, under the id it is stored with. */
 async function setFavorite(host: CliHost, call: CliCall, preview: boolean): Promise<CliOutcome> {
-  const wanted = call.values.state?.toLowerCase();
-  if (wanted !== "on" && wanted !== "off") throw new CliActionError("usage", `"${call.values.state}" is neither on nor off`, "state=on or state=off.");
-  const on = wanted === "on";
+  const on = cliRequiredChoiceParam(call.values, "state", ["on", "off"], { ignoreCase: true }) === "on";
   const name = call.values.metric ?? "";
   const favorites = host.getFavorites();
   const id = !on && favorites.includes(name) ? name : resolveMetricId(await importedData(host), name);
@@ -261,14 +253,11 @@ async function setFavorite(host: CliHost, call: CliCall, preview: boolean): Prom
 }
 
 /** `day=` as a moment of that local day (noon, so that no change of the clock moves it); without it, now. */
-function dayOf(value: string | undefined): Date {
+function dayOf(call: CliCall): Date {
+  const value = cliDateParam(call.values, "day");
   if (value === undefined) return new Date();
-  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (parts) {
-    const date = new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]), 12);
-    if (localDate(date) === value) return date;
-  }
-  throw new CliActionError("usage", `"${value}" is not a day`, "day= is a date of the calendar, YYYY-MM-DD.");
+  const { year, month, day } = parseIsoDay(value) as DayParts;
+  return new Date(year, month - 1, day, 12);
 }
 
 const noValues = (day: string): CliActionError =>
@@ -282,7 +271,7 @@ const upToDate = (path: string, day: string): CliOutcome =>
 
 /** Both halves of `daily-write`: the note named has to be the daily note of the day; then what a write would do, without writing. */
 async function plannedDaily(host: CliHost, call: CliCall): Promise<{ date: Date; day: string; cache: HealthCache; outcome: CliOutcome }> {
-  const date = dayOf(call.values.day);
+  const date = dayOf(call);
   const day = localDate(date);
   const note = cliTargetNote(call);
   const expected = dailyNotePath(dailyConfig(call.app), date);
@@ -334,7 +323,7 @@ export function healthCliActions(host: CliHost): CliAction[] {
       params: [
         { name: "category", value: "<name>", description: `Only one category: ${CATEGORY_ORDER.join(", ")}.` },
         { name: "favorites", description: "Only the favorites." },
-        { name: "limit", value: "<n>", description: `Most metrics listed (default ${METRICS_LIMIT}, at most ${MAX_LIMIT}).` },
+        METRICS.param,
       ],
       run: (call) => listMetrics(host, call),
     },
@@ -345,7 +334,7 @@ export function healthCliActions(host: CliHost): CliAction[] {
       params: [
         { name: "metric", value: "<id>", description: "The metric, as identifier or short form (StepCount).", required: true },
         { name: "range", value: "<range>", description: `The range, ending at the newest imported day: ${RANGES.join(", ")} (default 3M).` },
-        { name: "limit", value: "<n>", description: `Most rows, the newest ones (default ${ROWS_LIMIT}, at most ${MAX_LIMIT}).` },
+        DETAIL_ROWS.param,
       ],
       run: (call) => showDetail(host, call),
     },
@@ -354,8 +343,8 @@ export function healthCliActions(host: CliHost): CliAction[] {
       description: "List the newest workouts and the monthly sums of the imported health data. Personal data; cut to limit= and months=.",
       writes: false,
       params: [
-        { name: "limit", value: "<n>", description: `Most workouts, the newest ones (default ${WORKOUTS_LIMIT}, at most ${MAX_LIMIT}).` },
-        { name: "months", value: "<n>", description: `Most months, the newest ones (default ${MONTHS_LIMIT}, at most ${MAX_LIMIT}).` },
+        WORKOUTS.param,
+        MONTHS.param,
       ],
       run: (call) => listWorkouts(host, call),
     },
@@ -363,7 +352,7 @@ export function healthCliActions(host: CliHost): CliAction[] {
       name: "activity",
       description: "List the activity rings of the newest days: move, exercise and stand with the goal of that day. Personal data; cut to limit=.",
       writes: false,
-      params: [{ name: "limit", value: "<n>", description: `Most days, the newest ones (default ${ROWS_LIMIT}, at most ${MAX_LIMIT}).` }],
+      params: [DAYS.param],
       run: (call) => listActivity(host, call),
     },
     {
@@ -372,7 +361,7 @@ export function healthCliActions(host: CliHost): CliAction[] {
       writes: false,
       params: [
         { name: "range", value: "<range>", description: `The range, ending at the newest imported day: ${RANGES.join(", ")} (default 3M).` },
-        { name: "limit", value: "<n>", description: `Most rows, the newest ones (default ${ROWS_LIMIT}, at most ${MAX_LIMIT}).` },
+        DETAIL_ROWS.param,
       ],
       run: (call) => showSleepStages(host, call),
     },

@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.160.0"
+      "ref": "0.164.3"
     },
     "code-kit": {
-      "ref": "0.131.0"
+      "ref": "0.136.0"
     }
   },
   "targets": [
@@ -22,6 +22,10 @@
       "rewrite": [
         [
           "../vendor/code-kit/pure/",
+          "./"
+        ],
+        [
+          "../vendor/code-kit/web/",
           "./"
         ]
       ]
@@ -58,7 +62,8 @@
         "string-list",
         "timeout",
         "validate-input",
-        "bytes-equal"
+        "bytes-equal",
+        "typed-emitter"
       ]
     },
     {
@@ -68,6 +73,12 @@
       "modules": [
         "clipboard",
         "macrotask-pause"
+      ],
+      "rewrite": [
+        [
+          "../pure/",
+          "./"
+        ]
       ]
     },
     {
@@ -97,7 +108,8 @@
         "file-dialog",
         "plugin-api",
         "replace-file-safely",
-        "shared-settings"
+        "shared-settings",
+        "dropdown-measure"
       ],
       "rewrite": [
         [
