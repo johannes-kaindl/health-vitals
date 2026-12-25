@@ -21,7 +21,8 @@
         "block-writer",
         "edit-confirmed",
         "note-edit",
-        "strict-text"
+        "strict-text",
+        "editor-write"
       ],
       "rewrite": [
         [
