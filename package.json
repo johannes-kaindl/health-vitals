@@ -1,6 +1,6 @@
 {
   "name": "health-vitals",
-  "version": "0.14.3",
+  "version": "0.14.4",
   "description": "Import Apple Health exports and explore your health data in charts and tables.",
   "type": "module",
   "scripts": {
