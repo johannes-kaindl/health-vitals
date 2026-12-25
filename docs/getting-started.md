@@ -32,9 +32,20 @@ The dashboard now shows **Import running**, with the current step — *Unpacking
 
 - **Overview** — one tile per metric with a sparkline. Pin the ones you care about with the star; they move to **★ Favorites** at the top.
 - **Detail** — click a tile to see its time series. The presets **1M / 3M / 1Y / All** change the period; the **Values** table below can be copied or saved as a `.md` or `.csv` file into a vault folder.
-- **Workouts** — bars per month, a monthly summary and your most recent sessions.
+- **Workouts** — bars per month, a summary of the latest month and your most recent sessions.
 
-You should now see your own numbers on the tiles. The result of the import is stored as `health-cache.json` in the plugin folder; the next import replaces it, so repeat step 2 to 4 whenever you want fresh data.
+You should now see your own numbers on the tiles. The result of the import is stored as `health-cache.json` in the plugin folder.
+
+## 6. Import a newer export
+
+Once data is imported, the dashboard shows the three tabs and no import button. For fresh data:
+
+1. Export your data on the iPhone again, as in section 2.
+2. Close the dashboard tab in Obsidian.
+3. Delete `health-cache.json` in `<vault>/.obsidian/plugins/health-vitals/`, and `health-cache.json.prev` if it is there. The button *Open plugins folder* under *Settings* → *Community plugins* takes you to the `plugins` folder.
+4. Open the dashboard again. It says **No data yet**, and you import the new file as in section 4.
+
+Your favourites and settings stay. Two exports are not merged: afterwards you see what the new file holds. The values imported so far are deleted with the file, so keep the old export until the new import is done.
 
 ## Where next
 

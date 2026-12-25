@@ -14,7 +14,7 @@ Health data is particularly sensitive. Health Vitals is a fully local plugin:
 
 - **No network access.** The plugin makes no outbound requests. No telemetry, no analytics, no remote logging.
 - **Reads the export file you pick** in the file dialog. The export itself is not copied into the vault.
-- **The imported values are stored unencrypted** in `health-cache.json` in the plugin folder. If your vault is synced, backed up or in a git repository, this file goes along unless you exclude it.
+- **The imported values are stored unencrypted** in `health-cache.json` in the plugin folder. If your vault is synced, backed up or in a git repository, this file goes along unless you exclude it. Use the pattern `health-cache.json*`: it also covers the temporary files `health-cache.json.tmp` and `health-cache.json.prev`, which can stay behind if saving fails.
 - **Writes to notes only on your command:** daily values as `health_*` properties of an existing daily note, and value tables as new `.md` or `.csv` files. Existing properties and files are not overwritten.
 - **The clipboard is used only when you press the copy button.**
 - **Everything written into the vault can be read by every other installed plugin,** like any other note.
