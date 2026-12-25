@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { Notice, normalizePath, type Plugin } from "obsidian";
 import { readTextOrPrev, replaceTextSafely } from "../../../kit-obsidian/replace-file-safely";
 import type { HealthCache } from "../core/types";

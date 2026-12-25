@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Die eigenen Regeln der App. Reines Literal: das Plugin erzeugt `styles.css` daraus (zusammen mit `HUB_CSS` und `COLLAPSIBLE_CSS`). Nur Theme-Variablen, Präfix `ah-`; keine Backticks in Kommentaren.
 import { DROPDOWN_MEASURE_CSS } from "../../kit-obsidian/dropdown-measure";
 export const HEALTH_VITALS_CSS = DROPDOWN_MEASURE_CSS + `

@@ -1,10 +1,11 @@
-// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/obsidian/daily-note.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/obsidian/daily-note.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { getFrontMatterInfo, parseYaml, type App, type TFile } from "obsidian";
 import { dailyValues } from "../core/daily-values";
 import type { HealthCache } from "../core/types";
 import { isRecord } from "../../../kit/is-record";
 import { localDate } from "../../../kit/local-stamp";
 import { patchFrontmatter } from "../../../kit/frontmatter-patch";
+import { editNote } from "../../../kit-obsidian/edit-note";
 import { DAILY_NOTES_DEFAULTS, dailyNotePath, readDailyNotesConfig, type DailyNotesConfig } from "../../../kit-obsidian/daily-notes";
 
 export type DailyWriteResult =
@@ -75,23 +76,23 @@ function patchDaily(text: string, values: Record<string, number>): DailyPatch {
 /**
  * Schreibt die Tageswerte des Caches in die Daily Note von `now`. Legt keine Notiz an, fasst nur
  * die eigenen `health_*`-Felder an und lässt vorhandene Werte und den Rest der Notiz stehen ({@link patchDaily}).
- * Steht nichts zu schreiben an, wird die Notiz nicht geschrieben.
+ * Steht nichts zu schreiben an, wird die Notiz nicht geschrieben. Die Daily Note ist oft offen: `editNote` ändert sie dann im Editor;
+ * kommt die Änderung nicht auf die Platte, wirft es mit dem Namen der Notiz.
  */
 export async function writeDailyValues(app: App, cache: HealthCache, now: Date): Promise<DailyWriteResult> {
   const target = dailyTarget(app, cache, now);
   if (target.status !== "ready") return target;
   const { path, file, values } = target;
-  const planned = patchDaily(await app.vault.read(file), values);
-  if (planned.status === "unreadable") return { status: "unreadable", path };
-  if (planned.keys.length === 0) return { status: "nothing-new", path };
-  // Gerechnet wird auf dem Text, den `process` liefert: zwischen Lesen und Schreiben kann die Notiz sich geändert haben.
-  let done = planned as DailyPatch;
-  await app.vault.process(file, (text) => {
-    done = patchDaily(text, values);
-    return done.status === "ready" ? done.content : text;
+  // `editNote` darf mehrmals rechnen; es zählt der letzte Durchgang.
+  const seen: { last: DailyPatch } = { last: { status: "unreadable" } };
+  await editNote(app, file, (text) => {
+    const patch = patchDaily(text, values);
+    seen.last = patch;
+    return patch.status === "ready" && patch.keys.length > 0 ? patch.content : null;
   });
-  if (done.status === "unreadable") return { status: "unreadable", path };
-  return done.keys.length > 0 ? { status: "written", path, keys: done.keys } : { status: "nothing-new", path };
+  const { last } = seen;
+  if (last.status === "unreadable") return { status: "unreadable", path };
+  return last.keys.length > 0 ? { status: "written", path, keys: last.keys } : { status: "nothing-new", path };
 }
 
 /** Was {@link writeDailyValues} jetzt täte; liest nur. */

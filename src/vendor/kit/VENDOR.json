@@ -1,11 +1,11 @@
 {
   "source": "obsidian-kit",
-  "version": "0.164.3",
-  "sha": "aa8b1f2",
-  "code_kit_version": "0.136.0",
-  "vendored": "vault-path.ts, frontmatter.ts, frontmatter-patch.ts, output-target.ts, shared-settings.ts",
+  "version": "0.171.0",
+  "sha": "eb564ef",
+  "code_kit_version": "0.148.1",
+  "vendored": "vault-path.ts, frontmatter.ts, frontmatter-patch.ts, output-target.ts, shared-settings.ts, block-writer.ts, edit-confirmed.ts, note-edit.ts, strict-text.ts, editor-write.ts",
   "note": "Verbatim snapshot aus ZWEI Quellen (obsidian-kit + code-kit); welche Datei woher stammt, sagt ihr eigener Kopf. Never hand-edit. Re-vendor via tools/sync-kit.sh. version/sha gelten AUSSCHLIESSLICH fuer die unter \"vendored\" gelisteten Dateien. kit-obsidian/ siehe dessen VENDOR.json.",
-  "code_kit_sha": "c4f867b",
-  "code_kit_vendored": "block-lines.ts, cooperative-yield.ts, filename-template.ts, i18n.ts, local-stamp.ts, markdown-table.ts, merge-missing.ts, num.ts, run-state.ts, settings_schema.ts, debounce.ts, is-record.ts, ensure-dir.ts, error-message.ts, fold-case.ts, cli-contract.ts, rel-path.ts, text-window.ts, csv.ts, decode-entities.ts, filename-policy.ts, frontmatter-field.ts, iso-date.ts, list-summary.ts, string-list.ts, timeout.ts, validate-input.ts, bytes-equal.ts, typed-emitter.ts, clipboard.ts, macrotask-pause.ts",
+  "code_kit_sha": "e69abf2",
+  "code_kit_vendored": "block-lines.ts, cooperative-yield.ts, filename-template.ts, i18n.ts, local-stamp.ts, markdown-table.ts, merge-missing.ts, num.ts, run-state.ts, settings_schema.ts, debounce.ts, is-record.ts, ensure-dir.ts, error-message.ts, fold-case.ts, cli-contract.ts, rel-path.ts, text-window.ts, csv.ts, decode-entities.ts, filename-policy.ts, frontmatter-field.ts, iso-date.ts, list-summary.ts, string-list.ts, timeout.ts, validate-input.ts, bytes-equal.ts, typed-emitter.ts, diff.ts, fence-body.ts, sha256.ts, clipboard.ts, macrotask-pause.ts",
   "license": "AGPL-3.0-or-later"
 }

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.3, src/apps/health-vitals/core/rollup.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/core/rollup.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { addMonths, isoWeekKey } from "../../../kit/iso-date";
 import type { DayBucket, MeasureBucket, Policy, SumBucket, DurationBucket } from "./types";
 
