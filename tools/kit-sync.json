@@ -17,7 +17,11 @@
         "frontmatter",
         "frontmatter-patch",
         "output-target",
-        "shared-settings"
+        "shared-settings",
+        "block-writer",
+        "edit-confirmed",
+        "note-edit",
+        "strict-text"
       ],
       "rewrite": [
         [
@@ -63,7 +67,10 @@
         "timeout",
         "validate-input",
         "bytes-equal",
-        "typed-emitter"
+        "typed-emitter",
+        "diff",
+        "fence-body",
+        "sha256"
       ]
     },
     {
@@ -109,7 +116,12 @@
         "plugin-api",
         "replace-file-safely",
         "shared-settings",
-        "dropdown-measure"
+        "dropdown-measure",
+        "edit-note",
+        "main-markdown-view",
+        "note-settled",
+        "settings-file-notices",
+        "write-ports"
       ],
       "rewrite": [
         [
