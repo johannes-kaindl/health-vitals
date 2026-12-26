@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- A new export can be imported at any time, with **Import new export** above the overview or the command of the same name. The data on screen stays until the new import is complete. The line next to the button says when you imported the export and how far its data goes.
+
+### Changed
+
+- If the settings file is damaged, the notice now says that starting over also removes your favorites.
+
+### Fixed
+
+- **Import your export once more after this update.** Steps, flights, distances and energy that your phone and your watch recorded at the same time now count once. Until now they were added up, so the totals of the day were too high. The dashboard asks for the import and says why.
+- Nutrients, water and insulin show the total of the day instead of the average per entry, and percentages such as blood oxygen are no longer 100 times too small.
+- **Notes and tables that the plugin has already written stay as they are:**
+  - **Which values:** `health_steps` and `health_active_kcal` in daily notes, and value tables you saved. The other three fields in the daily note (`health_sleep_h`, `health_resting_hr`, `health_hrv_ms`) are not affected.
+  - **Who is affected:** in daily notes, everyone who wears a watch and carries the phone, or has a second app that counts the same walk. With one device the two values were right. Saved tables of nutrients, water, insulin and percentages are wrong with one device as well.
+  - **How to find them:** search in Obsidian for `[health_steps]` and `[health_active_kcal]`. Saved tables are in the export folder that is set in the settings.
+  - **How to correct a day:** after the new import, delete the two fields from the note, then write the values again: for today with the command “Write values to today's daily note”, for an earlier day on the command line with `health-vitals:daily-write` and `day=`. Save a table again from the Detail tab.
+- The export is recognised by its content, in a `.zip` as well as unpacked, whatever language the iPhone named the file in. A file that is cut off, empty or something else is refused with the reason, and the data of the last import stays.
+
 ## [0.14.4] — 2026-12-25
 
 ### Changed

@@ -10,7 +10,7 @@ Each entry starts with what you see — the wording is the plugin's own English 
 
 ## Health Vitals has not started
 
-> Health Vitals has not started, because its settings file cannot be read (.obsidian/plugins/health-vitals/data.json). This way the file stays as it is. Restore it from a backup or from the version history of Obsidian Sync, and Health Vitals starts by itself. Or start over: the damaged file is kept under another name, and your synced devices get the new settings too. The command “Health Vitals: Check settings file” shows this notice again.
+> Health Vitals has not started, because its settings file cannot be read (.obsidian/plugins/health-vitals/data.json). This way the file stays as it is. Restore it from a backup or from the version history of Obsidian Sync, and Health Vitals starts by itself. Or start over: the damaged file is kept under another name, and your synced devices get the new settings too. Your favorites are stored in the same file and are gone after that. The command “Health Vitals: Check settings file” shows this notice again.
 
 **Cause:** `data.json` in the plugin folder is damaged or only half synced. It holds your favourites, the export settings and which sections are open. As long as it cannot be read, the dashboard, the settings tab and the other commands are missing, and `health-vitals` code blocks show only their text. Your imported health data is in another file, `health-cache.json`, and is not affected.
 
@@ -28,39 +28,35 @@ Each entry starts with what you see — the wording is the plugin's own English 
 
 **Fix:** for the first two messages, free some disk space, remove the write protection or close the program that uses the file. The dashboard still shows your change, but only until Obsidian closes. Change something once more, for example switch a favourite off and on again, and the plugin saves all settings. For the third message, make your last change again.
 
-## Export.xml not found in the zip
-
-> Import failed — Export.xml not found in the zip
-
-The dashboard shows **Import failed** with this message and a **Try again** button.
-
-**Cause:** the zip you picked contains no file named exactly `Export.xml`. Either it is not the Health export, for example a zip of another app, or the file in it has another name. Upper and lower case count: `export.xml` is not found. The folder inside the zip does not matter.
-
-**Fix:** press **Try again** and pick the zip that the Health app created (*Profile → Export All Health Data*). If the message stays, unpack the zip and pick the `Export.xml` or `export.xml` in it directly. Upper and lower case do not matter then.
-
 ## Import failed
 
-> Import failed
+The dashboard shows **Import failed** with the reason and a **Try again** button. The data of your last import stays, and **Back to the dashboard** takes you back to it.
 
-**Cause:** the reason is shown under the heading. *invalid zip data* means that the `.zip` is damaged or cut off, for example because the transfer from the iPhone was interrupted. Any other text usually means that the file could not be read or the result could not be saved, for example on a full disk.
+| Reason | What to do |
+|---|---|
+| There is no Apple Health export in this zip. | The zip belongs to another app. Pick the one that the Health app created (*Profile → Export All Health Data*). |
+| This file is not an Apple Health export. | Pick the `Export.zip`, or the unpacked `.xml` file with your data. The file `export_cda.xml` next to it is not the right one. |
+| The zip file is damaged or incomplete. Copy it from your iPhone again. | The transfer was probably interrupted. Copy the file again and compare its size with the original. |
+| The export is incomplete: its end is missing. Copy the file from your iPhone again or create a new export. | As above. If a fresh copy is incomplete too, create a new export in the Health app. |
+| This export contains no health data. | Create a new export in the Health app. |
 
-**Fix:** copy the export from the iPhone again, make sure the file size matches, and press **Try again**. For a full disk, free some space first. A failed import does not change data that was imported before. If you deleted `health-cache.json` for a newer export, the dashboard stays empty until an import succeeds.
-
-A cut-off `.xml` file does not lead to this message, see [Days, metrics or workouts are missing](#days-metrics-or-workouts-are-missing).
+Any other text usually means that the file could not be read or the result could not be saved, for example on a full disk. Free some space and press **Try again**.
 
 ## Days, metrics or workouts are missing
 
 You see no error, but the dashboard shows less than the Health app.
 
-**Cause:** the dashboard shows what was in the export when you created it, so newer days are missing until you import a newer one. Or you picked an unpacked `Export.xml` that was cut off, for example by an interrupted transfer. The plugin reads such a file up to the cut and reports nothing. A `.zip` that was cut off leads to [Import failed](#import-failed) instead.
+**Cause:** the dashboard shows what was in the export when you created it, so newer days are missing until you import a newer one. The line above the overview says how far the data goes.
 
-**Fix:** create a new export in the Health app. For an unpacked file, compare its size with the original, or use the `.zip`. Then import again, see [There is no "Choose export" button](#there-is-no-choose-export-button).
+**Fix:** create a new export in the Health app, then press **Import new export** above the overview.
 
-## There is no "Choose export" button
+## The numbers differ from the Health app
 
-**Cause:** the import button only appears as long as there is no imported data. After that the dashboard shows its three tabs. This also applies if the import contained nothing usable.
+> Several devices recorded this at the same time. Per quarter of an hour, one of them counts. The Health app may show a slightly different number, because the export does not say which device it prefers.
 
-**Fix:** close the dashboard tab and delete `health-cache.json` in `<vault>/.obsidian/plugins/health-vitals/` (and `health-cache.json.prev`, if it is there). Open the dashboard again: it says **No data yet** and shows **Choose export**. Your favourites and settings stay. The values imported so far are deleted with the file, so keep the old export until the new import is done.
+**Cause:** this is a note, not an error. The [README](https://github.com/johannes-kaindl/health-vitals/blob/main/README.md#what-the-numbers-do-not-tell-you) explains how the plugin chooses the device.
+
+**Fix:** none.
 
 ## Import canceled
 
@@ -78,21 +74,23 @@ You see no error, but the dashboard shows less than the Health app.
 
 **Fix:** press **Choose export** and import your export on this device.
 
-## The cached analysis is from an older version
+## Please import your export again
+
+> Please import your export again
 
 > Health Vitals: the cached analysis is from an older version and needs to be recalculated. Please run the import again.
 
-**Cause:** after an update the plugin changed what it stores per day. Data that is missing in the old cache cannot be reconstructed, so the plugin discards it instead of showing wrong numbers. Your Health export is not affected.
+**Cause:** after an update the plugin calculates some values differently, and the stored result cannot be converted. The dashboard says which values are affected. Your Health export is not affected.
 
-**Fix:** run the import again with your export file (**Choose export**).
+**Fix:** press **Choose export** and pick your export file. Values in your daily notes and tables that you saved stay as they are, see [Values in your daily note](https://github.com/johannes-kaindl/health-vitals/blob/main/README.md#values-in-your-daily-note).
 
 ## No metrics in the import
 
 > No metrics in the import.
 
-**Cause:** the file was read, but it holds no health records. It is empty, cut off near the beginning, or another `.xml` file.
+**Cause:** the export holds only workouts or activity rings.
 
-**Fix:** create a new export in the Health app and import it, see [There is no "Choose export" button](#there-is-no-choose-export-button).
+**Fix:** create a new export in the Health app and import it with **Import new export**.
 
 ## No data in this range
 
@@ -117,7 +115,7 @@ The command **Write values to today's daily note** says in a notice what it did.
 | Notice | What to do |
 |---|---|
 | No imported data yet. Import your Health export in the dashboard first. | Open the dashboard and import your export. |
-| The imported export has no values for … | The export holds none of the five values for today, usually because it ends earlier. Create a new one and [import it](#there-is-no-choose-export-button). |
+| The imported export has no values for … | The export holds none of the five values for today, usually because it ends earlier. Create a new one and import it with **Import new export** above the overview. |
 | No daily note at …. Create it first; this command does not create notes. | Create today's note, then run the command again. Folder and name come from the core plugin *Daily notes*. |
 | … already has all health values; nothing changed. | Nothing. Values that are there are never overwritten. To get a new value, delete the property and run the command again. |
 | The frontmatter of … cannot be read; nothing was written. Repair the block first. | Correct the properties block at the top of the note. |

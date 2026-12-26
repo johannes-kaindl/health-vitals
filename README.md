@@ -12,10 +12,11 @@ No HealthKit access — Obsidian runs in Electron, and HealthKit is a native iOS
 
 ## Features
 
-- Reads `Export.zip` or an unpacked `Export.xml` **as a stream** — several gigabytes without filling up memory.
+- Reads `Export.zip` or an unpacked `Export.xml` **as a stream** — several gigabytes without filling up memory. You can import a newer export at any time.
 - **A dashboard with three tabs:** Overview (one tile per metric with a sparkline, favourites pinnable), Detail (time series with period presets and a value table), Workouts.
 - Aggregation by kind of metric — sum, mean with min/max, or duration ([with limits](#what-the-numbers-do-not-tell-you)).
 - **Sleep is merged, not summed**, so nights recorded twice don't add up to impossible values.
+- **A walk recorded by phone and watch counts once**, not twice.
 - **Sleep stages as a stacked bar** — deep, core and REM per night, with the bar height still being the time slept. Over longer periods a bar shows the average night rather than the sum. Nights from before watchOS 9 carry no breakdown and stay neutrally coloured, with a note when they dominate the period.
 - Copy the value table to the clipboard, or write it as `.md`/`.csv` into a vault folder of your choice.
 - Charts are hand-drawn SVG without a charting library and use nothing but Obsidian's own theme variables.
@@ -44,7 +45,7 @@ Apple's `Export.xml` easily reaches **several gigabytes** (2.6 GB with 5.7 milli
 
 1. In the **Health app** (iPhone): Profile → *Export All Health Data* → move the resulting `Export.zip` to your computer.
 2. In Obsidian: the **Health Vitals dashboard** ribbon icon (heart-pulse) (or the command palette → **"Health Vitals: Open dashboard"**).
-3. Click **"Choose export"** in the dashboard and pick the `Export.zip` (or an unpacked `Export.xml`) in the file dialog.
+3. Click **"Choose export"** in the dashboard and pick the `Export.zip` (or an unpacked `Export.xml`) in the file dialog. The plugin recognises the export by its content: The iPhone names the file inside in its own language, so `export.xml` or `eksport.xml` work as well.
 
 <img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/import.png" width="820" alt="The dashboard before the first import: No data yet, a hint pointing to Profile then Export All Health Data in the Health app, and a Choose export button">
 
@@ -56,19 +57,17 @@ The interface is bilingual (German/English) and follows Obsidian's UI language a
 
 ### Importing a newer export
 
-Once data is imported, the dashboard shows its three tabs and no import button. To read a newer export:
+Press **Import new export** above the overview, or run the command **Import new export**, and pick the new file. The data on screen stays until the new import is complete. If you cancel, or the file is damaged, nothing changes, and **Back to the dashboard** takes you back.
 
-1. Close the dashboard tab.
-2. Delete `health-cache.json` in `<vault>/.obsidian/plugins/health-vitals/` (and `health-cache.json.prev`, if it is there).
-3. Open the dashboard again, click **"Choose export"** and pick the new file.
+Favourites and settings stay, they are stored separately. Two exports are not merged: afterwards you see what the new file holds.
 
-Favourites and settings stay, they are stored separately. Two exports are not merged: afterwards you see what the new file holds. The values imported so far are deleted with the file, so keep the old export until the new import is done.
+After some updates the dashboard asks you to import your export again, because values are calculated differently and the stored result cannot be converted. The screen says what has changed.
 
 ### Dashboard
 
 Command palette → **"Health Vitals: Open dashboard"** (or the ribbon icon). The dashboard loads `health-cache.json` **lazily** when opened, so vault startup stays untouched. Three tabs:
 
-- **Overview** — one tile per metric with a headline figure and a sparkline. Metrics can be pinned to the top as favourites with a star (this is remembered); the rest is grouped by category and collapsible.
+- **Overview** — above it, when you imported the export and how far its data goes. Then one tile per metric with a headline figure and a sparkline. Metrics can be pinned to the top as favourites with a star (this is remembered); the rest is grouped by category and collapsible.
 - **Detail** — clicking a tile opens the time series: period presets 1M / 3M / 1Y / All, with the matching figures below. Long periods are bucketed automatically (days → weeks → months) to keep the chart readable. Below that, a value table with the underlying rows can be expanded; its contents can be copied to the clipboard or written as a Markdown or CSV file into a vault folder of your choice (see "Privacy").
 - **Workouts** — workouts per month as bars, below them a summary of the latest month (count, distance, active energy), then the most recent sessions with type, date, duration, distance and active energy. A missing value shows as "—", for example the distance of a strength training session.
 
@@ -116,6 +115,8 @@ A mistake shows up as a readable line inside the block (no data imported yet, un
 
 The command **Write values to today's daily note** copies today's values into the properties of the daily note: `health_steps`, `health_sleep_h`, `health_resting_hr`, `health_hrv_ms`, `health_active_kcal` — so Bases and Dataview can combine them with the rest of your vault. It runs only when you start it, never after an import. It writes only these `health_*` properties and never overwrites one that is already there (a value you corrected by hand stays), it does not create the note, and it leaves the text of the note alone. The note's folder and name come from the core *Daily notes* plugin. The export has to contain today's date; an export that ends last week has nothing to write. A note that is not saved as UTF-8, or whose frontmatter Obsidian cannot read, stays as it is, and a message says why.
 
+Values written with version 0.14.4 or earlier are not corrected. If you wear a watch and carry your phone, `health_steps` and `health_active_kcal` may be too high there. To correct a day, import your export again, delete these two properties from the note and write the values again: for today with the command, for an earlier day on the [command line](#command-line) with `health-vitals:daily-write` and `day=`.
+
 ### Access outside the vault
 
 This plugin reads **one file outside your vault**: the health export you pick in the file dialog. That is necessary because an Apple Health export is several gigabytes and does not belong in a vault. That export file is only ever read — it is never written, moved or sent anywhere. The data derived from it lands as `health-cache.json` in the plugin directory on your machine, together with the name of the file you picked and the time of the import.
@@ -137,7 +138,7 @@ The plugin adds commands to Obsidian's command line interface (it has to be swit
 | `health-vitals:daily-write` | exactly one of `path=`, `file=` (the daily note of the day); `day=<YYYY-MM-DD>` (default today); `dry-run` | Adds the missing `health_*` fields of that day to the frontmatter of the daily note |
 | `health-vitals:favorite` | `metric=` (required), `state=` (`on`, `off`; required), `dry-run` | Sets or removes a metric as a favorite of the dashboard. Changes only the plugin's settings, no note. |
 
-The answers carry your health data: whatever calls these commands (a terminal, a script, an agent) sees it and may keep it in a log. Every list is cut to a limit for that reason. The import has no command: the plugin reads an export only through the file dialog.
+The answers carry your health data: whatever calls these commands (a terminal, a script, an agent) sees it and may keep it in a log. Every list is cut to a limit for that reason. The import has no command here: the plugin reads an export only through the file dialog in Obsidian.
 
 The values below are invented.
 
@@ -198,7 +199,7 @@ The presentation follows the kind of metric:
 
 | Kind | Examples | Aggregation | Chart |
 |---|---|---|---|
-| `sum` | Steps, distances, active energy, flights climbed, water | Sum of all entries of the day | Bars |
+| `sum` | Steps, distances, energy, flights climbed, nutrients, water, insulin | Total of the day | Bars |
 | `measure` | Weight, heart rate | Mean with min/max | Line + band |
 | `duration` | Mindfulness | Sum of intervals | Bars |
 
@@ -208,11 +209,14 @@ Durations are shown as hours and minutes (`7h 12m`), and as hours only beyond a 
 
 ### What the numbers do not tell you
 
-- **Two devices, one walk:** the plugin adds up all entries of a day, no matter which device they come from. If your iPhone and your watch both record the same walk, steps, distance and energy count it twice, while the Health app counts it once. This also applies to the values written to the daily note.
-- **Amounts shown as a mean:** only a few metrics are treated as sums. Other amounts, such as calories eaten, protein or fat, appear as the mean per entry, not as the total of the day.
-- **Percentages**, such as oxygen saturation, are shown exactly as the export holds them, rounded to one decimal. If the export holds a fraction such as `0.97`, the tile shows about `1`.
+**Several devices, and why the Health app may differ.** If your iPhone and your watch record the same walk, it counts once. For each quarter of an hour the plugin takes one device: the one with the highest total of that day, or another one that recorded more than twice as much in that quarter, for example because you took the watch off. This applies to steps, flights, distances, energy, exercise, move and stand time, pushes, strokes and daylight.
 
-The rings are not affected: they come from the daily summaries in the export.
+The Health app does the same with an order of devices that you can change there. The export does not contain that order, so the numbers can differ slightly. The Detail tab says so when devices overlapped in the range.
+
+- An entry longer than three hours, such as the total of a day written by an app, counts whole or not at all.
+- What you ate, drank or took is always added up in full, also when two apps wrote it. If two apps log the same meal, it counts twice.
+- **Percentages** such as oxygen saturation are stored as a share by Apple (`0.97`) and shown as 97. Some apps write 97 themselves; the plugin tells the two apart by the highest value of the app.
+- The rings are not affected: they come from the daily summaries in the export.
 
 ### Sleep
 

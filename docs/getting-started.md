@@ -38,14 +38,10 @@ You should now see your own numbers on the tiles. The result of the import is st
 
 ## 6. Import a newer export
 
-Once data is imported, the dashboard shows the three tabs and no import button. For fresh data:
-
 1. Export your data on the iPhone again, as in section 2.
-2. Close the dashboard tab in Obsidian.
-3. Delete `health-cache.json` in `<vault>/.obsidian/plugins/health-vitals/`, and `health-cache.json.prev` if it is there. The button *Open plugins folder* under *Settings* → *Community plugins* takes you to the `plugins` folder.
-4. Open the dashboard again. It says **No data yet**, and you import the new file as in section 4.
+2. Press **Import new export** above the overview and pick the new file.
 
-Your favourites and settings stay. Two exports are not merged: afterwards you see what the new file holds. The values imported so far are deleted with the file, so keep the old export until the new import is done.
+The data on screen stays until the new import is complete. Your favourites and settings stay as well. Two exports are not merged: afterwards you see what the new file holds.
 
 ## Where next
 

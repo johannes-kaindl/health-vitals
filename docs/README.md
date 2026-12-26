@@ -9,7 +9,7 @@ Organised after [Diátaxis](https://diataxis.fr/): learning something and fixing
 | | |
 |---|---|
 | **[Getting started](getting-started.md)** | Learning-oriented. Export your data from the Health app, import it and read the dashboard. |
-| **[Troubleshooting](troubleshooting.md)** | Task-oriented. "Health Vitals has not started", "Export.xml not found in the zip", "Import failed", no "Choose export" button, missing days, an outdated cache. |
+| **[Troubleshooting](troubleshooting.md)** | Task-oriented. "Health Vitals has not started", "Import failed", "Please import your export again", missing days, an outdated cache. |
 
 The [README](https://github.com/johannes-kaindl/health-vitals/blob/main/README.md) covers what the plugin does, how metrics and sleep are aggregated, the privacy model and the few things it remembers.
 

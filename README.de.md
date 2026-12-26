@@ -14,10 +14,11 @@ Kein HealthKit-Zugriff — Obsidian läuft in Electron, HealthKit ist eine nativ
 
 ## Features
 
-- Liest `Export.zip` oder eine entpackte `Export.xml` **streamend** ein — mehrere Gigabyte, ohne dass der Speicher volläuft.
+- Liest `Export.zip` oder eine entpackte `Export.xml` **streamend** ein — mehrere Gigabyte, ohne dass der Speicher volläuft. Einen neueren Export kannst du jederzeit einlesen.
 - **Dashboard mit drei Tabs:** Übersicht (Kachel je Metrik mit Sparkline, Favoriten anpinnbar), Detail (Zeitreihe mit Zeitraum-Presets und Werte-Tabelle), Workouts.
 - Aggregation nach Art der Metrik — Summe, Mittel mit Min/Max, oder Dauer ([mit Grenzen](#was-die-zahlen-nicht-sagen)).
 - **Schlaf wird vereinigt statt summiert**, damit doppelt erfasste Nächte keine unmöglichen Werte ergeben.
+- **Ein Weg, den Telefon und Uhr aufzeichnen, zählt einmal**, nicht doppelt.
 - **Schlafphasen als gestapelter Balken** — Tief, Kern und REM je Nacht, wobei die Balkenhöhe weiterhin die Schlafdauer ist. Über längere Zeiträume zeigt ein Balken die durchschnittliche Nacht statt der Summe. Nächte von vor watchOS 9 tragen keine Aufschlüsselung und bleiben neutral eingefärbt, mit Hinweis, wenn sie überwiegen.
 - Werte-Tabelle in die Zwischenablage kopieren oder als `.md`/`.csv` in einen selbst gewählten Vault-Ordner schreiben.
 - Charts sind handgezeichnetes SVG ohne Chart-Library und nutzen ausschließlich Obsidian-Theme-Variablen.
@@ -46,7 +47,7 @@ Apples `Export.xml` ist schnell **mehrere Gigabyte** groß (im Testfall 2,6 GB m
 
 1. In der **Health-App** (iPhone): Profil → *Alle Gesundheitsdaten exportieren* → die entstehende `Export.zip` auf den Rechner bringen.
 2. In Obsidian: Ribbon-Icon **Health Vitals Dashboard** (oder Command-Palette → **„Health Vitals: Dashboard öffnen"**).
-3. Im Dashboard **„Export auswählen"** klicken und die `Export.zip` (oder eine entpackte `Export.xml`) im Dateidialog wählen.
+3. Im Dashboard **„Export auswählen"** klicken und die `Export.zip` (oder eine entpackte `Export.xml`) im Dateidialog wählen. Das Plugin erkennt den Export am Inhalt: Das iPhone benennt die Datei darin in seiner eigenen Sprache, `export.xml` oder `eksport.xml` gehen deshalb auch.
 
 <img src="https://raw.githubusercontent.com/johannes-kaindl/health-vitals/main/docs/images/import.png" width="820" alt="Das Dashboard vor dem ersten Import: „Noch keine Daten“, ein Hinweis auf Profil und Alle Gesundheitsdaten exportieren in der Health-App und die Schaltfläche Export auswählen">
 
@@ -58,19 +59,17 @@ Die Oberfläche ist zweisprachig (Deutsch/Englisch) und folgt automatisch der UI
 
 ### Einen neueren Export importieren
 
-Sind Daten importiert, zeigt das Dashboard seine drei Tabs und keinen Import-Knopf. So liest du einen neueren Export ein:
+Klick über der Übersicht auf **Neuen Export einlesen** oder nimm den gleichnamigen Befehl, und wähle die neue Datei. Die Daten auf dem Bildschirm bleiben, bis der neue Import fertig ist. Brichst du ab oder ist die Datei beschädigt, ändert sich nichts, und **Zurück zum Dashboard** führt zurück.
 
-1. Schließe den Tab mit dem Dashboard.
-2. Lösche `health-cache.json` in `<Vault>/.obsidian/plugins/health-vitals/` (und `health-cache.json.prev`, falls vorhanden).
-3. Öffne das Dashboard wieder, klicke **„Export auswählen“** und wähle die neue Datei.
+Favoriten und Einstellungen bleiben, sie sind getrennt gespeichert. Zwei Exporte werden nicht zusammengeführt: Danach siehst du, was in der neuen Datei steht.
 
-Favoriten und Einstellungen bleiben, sie sind getrennt gespeichert. Zwei Exporte werden nicht zusammengeführt: Danach siehst du, was in der neuen Datei steht. Mit der Datei löschst du die bisher importierten Werte, behalte den alten Export also, bis der neue Import fertig ist.
+Nach manchen Updates bittet dich das Dashboard, deinen Export neu einzulesen, weil Werte anders berechnet werden und sich das gespeicherte Ergebnis nicht umrechnen lässt. Der Bildschirm sagt, was sich geändert hat.
 
 ### Dashboard
 
 Command-Palette → **„Health Vitals: Dashboard öffnen"** (oder das Ribbon-Icon). Das Dashboard lädt `health-cache.json` **lazy** beim Öffnen — der Vault-Start bleibt unbelastet. Drei Tabs:
 
-- **Übersicht** — Kachel je Metrik mit Kennzahl und Sparkline. Metriken lassen sich per Stern als Favorit oben anpinnen (bleibt gespeichert); der Rest ist nach Kategorie gruppiert und ausklappbar.
+- **Übersicht** — darüber steht, wann du den Export eingelesen hast und bis wann seine Daten reichen. Dann je Metrik eine Kachel mit Kennzahl und Sparkline. Metriken lassen sich per Stern als Favorit oben anpinnen (bleibt gespeichert); der Rest ist nach Kategorie gruppiert und ausklappbar.
 - **Detail** — Klick auf eine Kachel öffnet die Zeitreihe: Zeitraum-Presets 1M / 3M / 1J / Alles, darunter die passenden Kennzahlen. Lange Zeiträume werden automatisch gebündelt (Tage → Wochen → Monate), damit der Chart lesbar bleibt. Darunter lässt sich eine Werte-Tabelle mit den zugrunde liegenden Zeilen ausklappen; ihr Inhalt kann in die Zwischenablage kopiert oder als Markdown- oder CSV-Datei in einen selbst gewählten Vault-Ordner geschrieben werden (siehe „Datenschutz").
 - **Workouts** — Workouts pro Monat als Balken, darunter die Summe des jüngsten Monats (Anzahl, Distanz, aktive Energie), dann die letzten Einheiten mit Typ, Datum, Dauer, Distanz und aktiver Energie. Ein fehlender Wert steht als „—“ da, zum Beispiel die Distanz beim Krafttraining.
 
@@ -118,6 +117,8 @@ Ein Fehler steht als lesbare Zeile im Block (noch keine Daten importiert, unbeka
 
 Der Befehl **Werte in heutige Daily Note schreiben** überträgt die Werte von heute in die Eigenschaften der Daily Note: `health_steps`, `health_sleep_h`, `health_resting_hr`, `health_hrv_ms`, `health_active_kcal`. So lassen sie sich zum Beispiel in Bases mit dem Rest deines Vaults auswerten. Er läuft nur, wenn du ihn startest, nie nach einem Import. Er schreibt nur diese `health_*`-Eigenschaften und überschreibt keine, die schon da ist (ein Wert, den du von Hand berichtigt hast, bleibt). Er legt die Notiz nicht an und lässt ihren Text, wie er ist. Ordner und Name der Notiz kommen aus dem Kern-Plugin *Tägliche Notizen*. Der Export muss den heutigen Tag enthalten; endet er letzte Woche, gibt es nichts zu schreiben. Eine Notiz, die nicht in UTF-8 gespeichert ist oder deren Frontmatter Obsidian nicht lesen kann, bleibt, wie sie ist, und eine Meldung nennt den Grund.
 
+Werte, die Version 0.14.4 oder älter geschrieben hat, werden nicht berichtigt. Trägst du eine Uhr und das Telefon bei dir, können `health_steps` und `health_active_kcal` dort zu hoch sein. So berichtigst du einen Tag: Lies deinen Export neu ein, lösche die beiden Eigenschaften aus der Notiz und lass die Werte neu schreiben, für heute mit dem Befehl, für einen früheren Tag an der [Kommandozeile](#kommandozeile) mit `health-vitals:daily-write` und `day=`.
+
 ### Zugriff außerhalb des Vaults
 
 Dieses Plugin liest **eine Datei außerhalb deines Vaults**: den Health-Export, den du im Dateidialog auswählst. Das ist nötig, weil ein Apple-Health-Export mehrere Gigabyte groß ist und nicht sinnvoll in einen Vault gehört. Diese Export-Datei selbst wird ausschließlich gelesen — sie wird nie verändert, verschoben oder irgendwohin gesendet. Die daraus verdichteten Daten landen als `health-cache.json` im Plugin-Verzeichnis auf deinem Rechner, zusammen mit dem Namen der gewählten Datei und dem Zeitpunkt des Imports.
@@ -139,7 +140,7 @@ Das Plugin meldet Befehle an der Kommandozeile von Obsidian an (in den allgemein
 | `health-vitals:daily-write` | genau eines von `path=`, `file=` (die Daily Note des Tages); `day=<YYYY-MM-DD>` (Standard heute); `dry-run` | ergänzt die fehlenden `health_*`-Felder dieses Tages im Frontmatter der Daily Note |
 | `health-vitals:favorite` | `metric=` (Pflicht), `state=` (`on`, `off`; Pflicht), `dry-run` | setzt oder entfernt eine Metrik als Favorit im Dashboard; ändert nur die Einstellungen des Plugins, keine Notiz |
 
-Die Antworten tragen deine Gesundheitsdaten: Wer die Befehle aufruft (ein Terminal, ein Skript, ein Agent), sieht sie und kann sie protokollieren. Deshalb ist jede Liste auf eine Höchstzahl gekürzt. Der Import hat keinen Befehl: Das Plugin liest einen Export nur über den Dateidialog.
+Die Antworten tragen deine Gesundheitsdaten: Wer die Befehle aufruft (ein Terminal, ein Skript, ein Agent), sieht sie und kann sie protokollieren. Deshalb ist jede Liste auf eine Höchstzahl gekürzt. Der Import hat hier keinen Befehl: Das Plugin liest einen Export nur über den Dateidialog in Obsidian.
 
 Die Werte unten sind erfunden.
 
@@ -200,7 +201,7 @@ Die Darstellung richtet sich nach der Art der Metrik:
 
 | Art | Beispiele | Aggregation | Chart |
 |---|---|---|---|
-| `sum` | Schritte, Strecken, aktive Energie, Etagen, Wasser | Summe aller Einträge des Tages | Balken |
+| `sum` | Schritte, Strecken, Energie, Etagen, Nährstoffe, Wasser, Insulin | Summe des Tages | Balken |
 | `measure` | Gewicht, Puls | Ø mit Min/Max | Linie + Band |
 | `duration` | Achtsamkeit | Summe der Zeiträume | Balken |
 
@@ -210,11 +211,14 @@ Zeiten werden als Stunden und Minuten angezeigt (`7h 12m`), ab einem Tag nur noc
 
 ### Was die Zahlen nicht sagen
 
-- **Zwei Geräte, ein Weg:** Das Plugin zählt alle Einträge eines Tages zusammen, egal von welchem Gerät sie stammen. Zeichnen iPhone und Uhr denselben Weg auf, zählen Schritte, Strecke und Energie ihn doppelt, die Health-App zählt ihn einmal. Das gilt auch für die Werte, die in die Daily Note geschrieben werden.
-- **Mengen als Mittelwert:** Nur wenige Metriken gelten als Summe. Andere Mengen, zum Beispiel gegessene Kalorien, Protein oder Fett, erscheinen als Mittel je Eintrag, nicht als Summe des Tages.
-- **Prozentwerte**, zum Beispiel die Sauerstoffsättigung, stehen so da, wie der Export sie enthält, auf eine Nachkommastelle gerundet. Enthält der Export einen Anteil wie `0.97`, zeigt die Kachel ungefähr `1`.
+**Mehrere Geräte, und warum die Health-App abweichen kann.** Zeichnen iPhone und Uhr denselben Weg auf, zählt er einmal. Je Viertelstunde nimmt das Plugin ein Gerät: das mit der höchsten Summe des Tages, oder ein anderes, das in dieser Viertelstunde mehr als doppelt so viel aufgezeichnet hat, zum Beispiel weil du die Uhr abgelegt hast. Das gilt für Schritte, Etagen, Strecken, Energie, Trainings-, Bewegungs- und Stehzeit, Rollstuhlschübe, Schwimmzüge und Tageslicht.
 
-Die Ringe sind nicht betroffen: Sie kommen aus den Tageswerten im Export.
+Die Health-App macht dasselbe mit einer Reihenfolge der Geräte, die du dort ändern kannst. Im Export steht diese Reihenfolge nicht, deshalb können die Zahlen leicht abweichen. Der Tab „Detail“ sagt es, wenn sich im Zeitraum Geräte überschnitten haben.
+
+- Ein Eintrag über mehr als drei Stunden, zum Beispiel die Tagessumme einer App, zählt ganz oder gar nicht.
+- Was du gegessen, getrunken oder eingenommen hast, wird immer vollständig zusammengezählt, auch wenn zwei Apps es eingetragen haben. Tragen zwei Apps dieselbe Mahlzeit ein, zählt sie doppelt.
+- **Prozentwerte** wie die Sauerstoffsättigung speichert Apple als Anteil (`0.97`), das Plugin zeigt 97. Manche Apps schreiben selbst 97; das Plugin unterscheidet beides am höchsten Wert der App.
+- Die Ringe sind nicht betroffen: Sie kommen aus den Tageswerten im Export.
 
 ### Schlaf
 
