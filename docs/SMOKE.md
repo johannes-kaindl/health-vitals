@@ -24,9 +24,9 @@ python3 ~/.claude/hooks/obsidian-cdp-lock.py release
 
 `--port` ist Pflicht (auch als `CDP_PORT` lesbar), `--vault` hat den Default `health-vitals`. Vertrauensdialog und Restricted Mode erledigt der Treiber (`bereiteInstanzVor`). Je Messlauf ein frischer Prozess.
 
-Die Bilanz hat vier Zustände (CORE-TEST-19): grün · rot · übersprungen · nichts gemessen. Die Soll-Liste `PUNKTE` (28 Prüfpunkte) ist der Nenner; ein nie aufgezeichneter Punkt zählt als „nichts gemessen“ und setzt Exit 1; mit `--section <key>` ist die Soll-Liste die gewählte Sektion (der Abschluss nennt „Teillauf: <Sektion>, N von 28 Punkten im Soll“), ein Abbruch ist Exit 2. „Übersprungen“ ist nur, was in dieser Lage nicht anwendbar ist (kein sauberer Messplatz für die verbindliche Farbmessung).
+Die Bilanz hat vier Zustände (CORE-TEST-19): grün · rot · übersprungen · nichts gemessen. Die Soll-Liste `PUNKTE` (41 Prüfpunkte) ist der Nenner; ein nie aufgezeichneter Punkt zählt als „nichts gemessen“ und setzt Exit 1; mit `--section <key>` ist die Soll-Liste die gewählte Sektion (der Abschluss nennt „Teillauf: <Sektion>, N von 41 Punkten im Soll“), ein Abbruch ist Exit 2. „Übersprungen“ ist nur, was in dieser Lage nicht anwendbar ist (kein sauberer Messplatz für die verbindliche Farbmessung).
 
-Der Lauf braucht einen **importierten Cache** im Ziel-Vault; ohne ihn zeigt das Dashboard den Import-Screen und der Treiber bricht mit Ansage ab, statt rote Punkte zu melden. Einzelne Abschnitte: `--section geruest|detail|phasen|farben|werte|workouts`.
+Der Lauf braucht einen **importierten Cache** im Ziel-Vault; ohne ihn zeigt das Dashboard den Import-Screen und der Treiber bricht mit Ansage ab, statt rote Punkte zu melden. Einzelne Abschnitte: `--section geruest|detail|phasen|farben|werte|workouts|import`.
 
 ## Warum das Werkzeug existiert
 
@@ -57,6 +57,14 @@ Am 2026-08-18 meldete der Hand-Smoke „das Schlafphasen-Chart ist leer". Dahint
 | 19 | workouts | Monatssumme | `.ah-workout-total` sichtbar, Text enthält eine Ziffer oder den Gedankenstrich „—" |
 | 20 | workouts | Zeilenwerte gefüllt | gefüllte gegen vorhandene `.ah-workout-dist`/`.ah-workout-kcal`-Zellen — nicht bloß deren Anwesenheit |
 
+Der Abschnitt `import` liest erfundene Exporte über die echten Knöpfe ein, nur im Staging-Vault. Statt des Dateidialogs liefert der Treiber die Datei selbst, alles davor und danach ist der Weg des Nutzers:
+
+- **Altes Ergebnis:** Ein Ergebnis einer früheren Fassung führt zur Ansage „Please import your export again“ mit dem Import-Knopf.
+- **Erster Export (`.zip` mit `Export.xml` und `export_cda.xml`):** Uhr und Telefon haben denselben Weg aufgezeichnet, die Kachel zeigt 1500 Schritte statt 2950 und 97 % Sauerstoff.
+- **Zweiter Export aus der Übersicht (`Exportieren.xml`):** Er ersetzt die Werte, das Telefon führt jetzt, die Kachel zeigt 2300 Schritte.
+- **Hinweis im Detail:** Die Zeile „Several devices …“ ist sichtbar.
+- **Abgeschnittener Export:** Es kommt eine Meldung, `health-cache.json` bleibt gleich, die Kachel zeigt weiter 2300.
+
 Prüfpunkt 15 ist als **Äquivalenz** formuliert, nicht als erwarteter Zustand: ob die Zeile stehen muss, hängt vom Vault ab. Der Anteil wird aus den gerenderten Flächen gerechnet, nicht aus dem ViewModel — sonst prüfte der Punkt den Code gegen sich selbst.
 
 Prüfpunkt 19 ist aus demselben Grund keine Textprobe auf „km": Enthält der jüngste Monat im Vault nur Workout-Typen ohne Distanz (Kraft, Yoga, HIIT), zeigt die Zeile korrekt den Gedankenstrich „—" statt einer Kilometerzahl. Verlangt wird deshalb eine Ziffer **oder** der Gedankenstrich — beides ist ein gültiges Render-Ergebnis, nur „nichts von beidem" ist ein Fehler.
@@ -68,6 +76,7 @@ Die Farbpunkte (16/17) zählen **nur gegen Obsidians Standardbelegung** in die B
 - **Sidebars** werden eingeklappt (die Szene wird hergestellt, nicht vorgefunden: im Arbeits-Vault blieben dem Dashboard sonst 123 px, und ein Chart dieser Breite bringt 137 Segmente auf 0,01 px²). Vorzustand im `finally`.
 - **Theme**: Body-Klassen und das Style-Element des Themes werden getauscht — nie `app.changeTheme`/`setTheme`, das schriebe nach `.obsidian/appearance.json`.
 - **`data.json`**: Schnappschuss vor dem Lauf, Rückschreiben im `finally` samt `loadPluginData()`; das Ergebnis steht als `byte-gleich` / `ABWEICHUNG` im Protokoll.
+- **`health-cache.json`**: Der Abschnitt `import` ersetzt sie und schreibt am Ende den Stand davor zurück. Außerhalb des Staging-Vaults zählt er als übersprungen.
 - **Dashboard-Blatt**: nur geschlossen, wenn vor dem Lauf keines offen war.
 - Es werden **keine Notizen angelegt** und **keine Gesundheitswerte protokolliert** — ins Protokoll gehen nur Struktur- und Darstellungsgrößen.
 

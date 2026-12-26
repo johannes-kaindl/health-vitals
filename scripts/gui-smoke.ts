@@ -64,6 +64,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { strToU8, zipSync } from "fflate";
 
 import {
   Cdp,
@@ -72,6 +73,7 @@ import {
   bereiteInstanzVor,
   closeExtraLeaves,
   istAbgebrochen,
+  klicke,
   openNote,
   pollUntil,
   requireVisible,
@@ -140,6 +142,11 @@ const PUNKTE = [
   "Vergleich — „Keine“ entfernt die zweite Serie",
   "Codeblock — Chart hat Fläche",
   "Codeblock — Fehler stehen als Zeile im Block",
+  "Import — altes Ergebnis: Ansage statt Dashboard",
+  "Import — erster Export zeigt die Werte, zwei Geräte zählen einmal",
+  "Import — zweiter Export aus der Übersicht ersetzt die Werte",
+  "Import — Hinweis auf mehrere Geräte im Detail",
+  "Import — abgeschnittener Export lässt die Daten stehen",
 ] as const;
 
 /** Prüfpunkte je Abschnitt (Teilmenge von `PUNKTE`). Ein Teillauf mit `--section` bekommt als
@@ -167,6 +174,11 @@ const SEKTION_PUNKTE: Record<string, readonly (typeof PUNKTE)[number][]> = {
   ringe: ["Ringe — drei Ringe mit Fläche und Text"],
   vergleich: ["Vergleich — zweite Serie gestrichelt mit Marken", "Vergleich — rechte Achse und Legende", "Vergleich — „Keine“ entfernt die zweite Serie"],
   codeblock: ["Codeblock — Chart hat Fläche", "Codeblock — Fehler stehen als Zeile im Block"],
+  import: [
+    "Import — altes Ergebnis: Ansage statt Dashboard", "Import — erster Export zeigt die Werte, zwei Geräte zählen einmal",
+    "Import — zweiter Export aus der Übersicht ersetzt die Werte", "Import — Hinweis auf mehrere Geräte im Detail",
+    "Import — abgeschnittener Export lässt die Daten stehen",
+  ],
 };
 
 let bilanz = createBilanz({ punkte: PUNKTE });
@@ -1196,6 +1208,133 @@ async function pruefeWorkouts(cdp: Cdp): Promise<void> {
   );
 }
 
+// --- Abschnitt: Import -------------------------------------------------------
+
+const QUANTITY = "HKQuantityTypeIdentifier";
+const TAG = "2026-03-10";
+/** Ein erfundener Eintrag am `TAG`, Zeiten als `HH:MM`. */
+const eintrag = (typ: string, quelle: string, von: string, bis: string, wert: number, einheit = "count"): string =>
+  `<Record type="${QUANTITY}${typ}" sourceName="${quelle}" unit="${einheit}" startDate="${TAG} ${von}:00 +0100" endDate="${TAG} ${bis}:00 +0100" value="${wert}"/>`;
+const exportXml = (...eintraege: string[]): string => `<?xml version="1.0" encoding="UTF-8"?>\n<HealthData locale="de_DE">\n${eintraege.join("\n")}\n</HealthData>\n`;
+/** Derselbe Weg, von Uhr und Telefon aufgezeichnet (1500 und 1450 Schritte), dazu eine Sauerstoffsättigung als Anteil. */
+const VORMITTAG = [
+  eintrag("StepCount", "Watch", "10:00", "10:15", 1500), eintrag("StepCount", "Phone", "10:00", "10:15", 1450),
+  eintrag("OxygenSaturation", "Watch", "10:00", "10:00", 0.97, "%"),
+];
+/** Abends ein Weg nur mit dem Telefon. Damit hat das Telefon die höhere Tagessumme und zählt auch am Vormittag: 1450 + 850. */
+const ABEND = eintrag("StepCount", "Phone", "17:00", "17:15", 850);
+
+/** Legt fest, was der nächste Dateidialog des Plugins liefert. Der Dialog des Systems lässt sich von außen nicht bedienen; alles davor und danach ist der Weg des Nutzers. */
+async function legeDateiBereit(cdp: Cdp, name: string, inhalt: Uint8Array): Promise<void> {
+  await cdp.evaluate(`
+    const bytes = Uint8Array.from(atob(${JSON.stringify(Buffer.from(inhalt).toString("base64"))}), (c) => c.charCodeAt(0));
+    const proto = HTMLInputElement.prototype;
+    window.__smokeKlick ??= proto.click;
+    proto.click = function () {
+      if (this.type !== "file") return window.__smokeKlick.call(this);
+      const dt = new DataTransfer();
+      dt.items.add(new File([bytes], ${JSON.stringify(name)}));
+      this.files = dt.files;
+      this.dispatchEvent(new Event("change"));
+    };
+    return true;
+  `);
+}
+
+const IMPORT_KNOPF = (text: string): string =>
+  `Array.from(document.querySelectorAll(".ah-dashboard button")).find((b) => b.textContent === ${JSON.stringify(text)} && b.getBoundingClientRect().height > 0)`;
+
+/** Der Text der Kachel einer Metrik in der Übersicht, `null` ohne Kachel. */
+const KACHEL = (metrik: string): string => `(() => {
+  const stern = Array.from(document.querySelectorAll(".ah-dashboard .ah-tile-star")).find((e) => e.dataset.metric === ${JSON.stringify(QUANTITY + metrik)});
+  return stern?.closest(".ah-tile")?.querySelector(".ah-tile-value")?.textContent ?? null;
+})()`;
+
+/** Wartet, bis die Kachel `soll` als Zahl zeigt, und liefert den zuletzt gelesenen Text. */
+async function warteAufKachel(cdp: Cdp, metrik: string, soll: string): Promise<string | null> {
+  await pollUntil<boolean>(cdp, `return (${KACHEL(metrik)} ?? "").replace(/[^0-9.]/g, "") === ${JSON.stringify(soll)};`, 10_000);
+  return cdp.evaluate<string | null>(`return ${KACHEL(metrik)};`);
+}
+const zahl = (text: string | null): string => (text ?? "").replace(/[^0-9.]/g, "");
+
+/**
+ * Liest erfundene Exporte über die echten Knöpfe ein. Läuft nur im Staging-Vault: Der Import überschreibt das eingelesene Ergebnis. Der Stand davor kommt am Ende zurück.
+ * Die Zahlen im Protokoll stehen oben im Quelltext, es sind keine Gesundheitswerte.
+ */
+async function pruefeImport(cdp: Cdp): Promise<void> {
+  const namen = SEKTION_PUNKTE.import;
+  const pfad = await cdp.evaluate<{ cache: string; basis: string }>(`
+    return { cache: app.plugins.plugins[${JSON.stringify(PLUGIN_ID)}].manifest.dir + "/health-cache.json", basis: app.vault.adapter.basePath };
+  `);
+  if (pfad.basis !== stagingVaultDir(REPO_NAME)) {
+    for (const name of namen) skipped(name, "nicht der Staging-Vault, das eingelesene Ergebnis bleibt unberührt");
+    return;
+  }
+  const lies = (): Promise<string> => cdp.evaluate<string>(`return app.vault.adapter.read(${JSON.stringify(pfad.cache)});`);
+  const neuOeffnen = async (): Promise<SzenenInfo> => {
+    await cdp.evaluate(`app.workspace.detachLeavesOfType(${JSON.stringify(VIEW_TYPE)}); return true;`);
+    return oeffneDashboard(cdp);
+  };
+  const vorher = await lies();
+  try {
+    // 1. Das Ergebnis einer früheren Version lässt sich nicht umrechnen: die Ansicht sagt es und bietet den Import an.
+    await cdp.evaluate(`
+      const alt = JSON.parse(await app.vault.adapter.read(${JSON.stringify(pfad.cache)}));
+      alt.version -= 1;
+      await app.vault.adapter.write(${JSON.stringify(pfad.cache)}, JSON.stringify(alt));
+      return true;
+    `);
+    const alt = await neuOeffnen();
+    const ansage = await cdp.evaluate<{ titel: string; knopf: boolean }>(`
+      return { titel: document.querySelector(".ah-dashboard .ah-import h3")?.textContent ?? "", knopf: Boolean(${IMPORT_KNOPF("Choose export")}) };
+    `);
+    record(namen[0], !alt.hatCache && ansage.titel === "Please import your export again" && ansage.knopf, `Titel: ${ansage.titel || "(keiner)"}, Knopf: ${ansage.knopf ? "ja" : "nein"}`);
+
+    // 2. Erster Export als .zip, mit der zweiten Datei, die Apple dazulegt.
+    await legeDateiBereit(cdp, "Export.zip", zipSync({
+      "apple_health_export/export_cda.xml": strToU8('<?xml version="1.0"?>\n<ClinicalDocument></ClinicalDocument>\n'),
+      "apple_health_export/Export.xml": strToU8(exportXml(...VORMITTAG)),
+    }));
+    if (!(await klicke(cdp, IMPORT_KNOPF("Choose export"))).ok) return;
+    const schritte = await warteAufKachel(cdp, "StepCount", "1500");
+    const sauerstoff = await cdp.evaluate<string | null>(`return ${KACHEL("OxygenSaturation")};`);
+    record(namen[1], zahl(schritte) === "1500" && Number(zahl(sauerstoff)) === 97, `Schritte: ${schritte ?? "keine Kachel"} (erwartet 1500, doppelt gezählt 2950), Sauerstoff: ${sauerstoff ?? "keine Kachel"} (erwartet 97)`);
+
+    // 3. Der zweite Export kommt aus der Übersicht heraus; seine Datei trägt den Namen, den ein deutsches iPhone vergibt.
+    await legeDateiBereit(cdp, "Export.zip", zipSync({ "apple_health_export/Exportieren.xml": strToU8(exportXml(...VORMITTAG, ABEND)) }));
+    if (!(await klicke(cdp, IMPORT_KNOPF("Import new export"))).ok) return;
+    const neu = await warteAufKachel(cdp, "StepCount", "2300");
+    record(namen[2], zahl(neu) === "2300", `Schritte: ${neu ?? "keine Kachel"} (erwartet 2300, doppelt gezählt 3800)`);
+
+    await zeigeMetrik(cdp, `${QUANTITY}StepCount`);
+    const notiz = await cdp.evaluate<{ text: string; hoehe: number }>(`
+      const p = Array.from(${PANEL}?.querySelectorAll(".ah-stage-note") ?? []).find((e) => e.textContent.startsWith("Several devices"));
+      return { text: p?.textContent ?? "", hoehe: p ? Math.round(p.getBoundingClientRect().height) : 0 };
+    `);
+    record(namen[3], notiz.hoehe > 0, notiz.text === "" ? "kein Hinweis im Detail" : `${notiz.hoehe}px hoch`);
+
+    // 4. Ein abgebrochener Download: die Datei endet mitten in einem Eintrag.
+    const gut = await lies();
+    await neuOeffnen();
+    const ganz = exportXml(...VORMITTAG, ABEND);
+    await legeDateiBereit(cdp, "Export.xml", strToU8(ganz.slice(0, ganz.indexOf('value="850"'))));
+    if (!(await klicke(cdp, IMPORT_KNOPF("Import new export"))).ok) return;
+    await pollUntil<boolean>(cdp, `return document.querySelector(".ah-dashboard .ah-import-error") !== null;`, 10_000);
+    const fehler = await cdp.evaluate<string>(`return document.querySelector(".ah-dashboard .ah-import-error")?.textContent ?? "";`);
+    const gleich = (await lies()) === gut;
+    await klicke(cdp, IMPORT_KNOPF("Back to the dashboard"));
+    const danach = await warteAufKachel(cdp, "StepCount", "2300");
+    record(namen[4], fehler !== "" && gleich && zahl(danach) === "2300", `Meldung: ${fehler || "(keine)"}; Datei unverändert: ${gleich ? "ja" : "nein"}; Schritte danach: ${danach ?? "keine Kachel"}`);
+  } finally {
+    await cdp.evaluate(`
+      if (window.__smokeKlick) { HTMLInputElement.prototype.click = window.__smokeKlick; delete window.__smokeKlick; }
+      await app.vault.adapter.write(${JSON.stringify(pfad.cache)}, ${JSON.stringify(vorher)});
+      return true;
+    `);
+    await neuOeffnen();
+  }
+}
+
 // --- Abschnitte --------------------------------------------------------------
 
 interface Section {
@@ -1291,6 +1430,12 @@ const SECTIONS: Section[] = [
     key: "einstellungen",
     title: "Einstellungs-Tab",
     run: pruefeEinstellungen,
+  },
+  {
+    // Zuletzt: der Abschnitt tauscht das eingelesene Ergebnis aus und stellt es danach wieder her.
+    key: "import",
+    title: "Export einlesen",
+    run: pruefeImport,
   },
 ];
 
