@@ -1,9 +1,10 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/obsidian/dashboard-view.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/obsidian/dashboard-view.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { ItemView, WorkspaceLeaf } from "obsidian";
 import { t } from "../../../kit/i18n";
 import type { HealthCache } from "../core/types";
 import { IDLE, type ImportState } from "../core/import-state";
 import type { ImportController } from "./import-controller";
+import type { CacheRead } from "./codeblock";
 import { renderImport } from "./tabs/import";
 import { renderOverview } from "./tabs/overview";
 import { renderDetail, type DetailState } from "./tabs/detail";
@@ -15,7 +16,8 @@ export const VIEW_TYPE_DASHBOARD = "apple-health-dashboard";
 export type ExportFormat = "md" | "csv";
 
 export interface DashboardHost {
-  loadCache(): Promise<HealthCache | null>;
+  /** The data of the last import, or why there is none; the import screen says it. */
+  readCache(): Promise<CacheRead>;
   getFavorites(): string[];
   toggleFavorite(id: string): Promise<void>;
   createImportController(onState: (s: ImportState) => void): ImportController;
@@ -39,6 +41,7 @@ const TAB_META: Record<TabId, { labelKey: string; icon: string }> = {
 export class DashboardView extends ItemView {
   readonly host: DashboardHost;
   private cache: HealthCache | null = null;
+  private outdated = false;
   private detail: DetailState = { metricId: null, range: "3M" };
   private hub: HubController<TabId> | null = null;
   private importState: ImportState = IDLE;
@@ -66,8 +69,14 @@ export class DashboardView extends ItemView {
   }
 
   async onOpen(): Promise<void> {
-    this.cache = await this.host.loadCache();
+    await this.readCache();
     this.renderRoot();
+  }
+
+  private async readCache(): Promise<void> {
+    const read = await this.host.readCache();
+    this.cache = read.cache;
+    this.outdated = read.state === "outdated";
   }
 
   private renderRoot(): void {
@@ -77,7 +86,8 @@ export class DashboardView extends ItemView {
     this.hub?.destroy();
     this.hub = null;
 
-    if (!this.cache) { this.renderImportScreen(root); return; }
+    const { status } = this.importState;
+    if (!this.cache || status === "running" || status === "failed" || status === "aborted") { this.renderImportScreen(root); return; }
 
     const panels: HubPanel<TabId>[] = [
       this.makePanel("overview", (el) => renderOverview(el, this.cache!, this)),
@@ -105,14 +115,20 @@ export class DashboardView extends ItemView {
   }
 
   private renderImportScreen(root: HTMLElement): void {
-    const host = root.createDiv({ cls: "ah-import-host" });
-    renderImport(host, this.importState, {
-      choose: () => { void this.startImport(); },
-      abort: () => { this.importCtrl?.abort(); },
-    });
+    this.drawImport(root.createDiv({ cls: "ah-import-host" }));
   }
 
-  private async startImport(): Promise<void> {
+  private drawImport(host: HTMLElement): void {
+    renderImport(host, this.importState, {
+      choose: () => { void this.importNew(); },
+      abort: () => { this.importCtrl?.abort(); },
+      ...(this.cache ? { back: () => { this.importState = IDLE; this.renderRoot(); } } : {}),
+    }, this.outdated);
+  }
+
+  /** Lets the user pick an export and reads it. The data on screen stays until the new import has been written. */
+  async importNew(): Promise<void> {
+    if (this.importState.status === "running") return;
     const file = await this.host.pickExport();
     if (!file) return; // Nutzer hat den Dialog geschlossen
 
@@ -132,20 +148,17 @@ export class DashboardView extends ItemView {
       // gesamte Dashboard-Root — vier solche Rebuilds pro Sekunde sind unproblematisch.
       // Sollte die Update-Frequenz künftig steigen (kleineres yieldEveryMs) oder der
       // Import-Screen wachsen, ist ein Throttle hier der richtige nächste Schritt.
+      if (state.status === "done") return; // gleich folgt das Dashboard mit den neuen Daten
       const hostEl = this.contentEl.querySelector<HTMLElement>(".ah-import-host");
-      if (hostEl) {
-        renderImport(hostEl, state, {
-          choose: () => { void this.startImport(); },
-          abort: () => { this.importCtrl?.abort(); },
-        });
-      }
+      if (hostEl) this.drawImport(hostEl);
+      else this.renderRoot(); // Import aus dem Dashboard heraus: der Import-Screen steht noch nicht
     });
     this.importCtrl = ctrl;
 
     await this.importCtrl.start(file);
 
     if (this.importState.status === "done") {
-      this.cache = await this.host.loadCache();
+      await this.readCache();
       this.renderRoot();
     }
   }

@@ -1,8 +1,9 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/obsidian/tabs/overview.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/obsidian/tabs/overview.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { setIcon } from "obsidian";
 import type { HealthCache } from "../../core/types";
 import { buildActivityVM, buildOverviewVM, type TileVM } from "../../core/view-model";
 import { renderActivityRings } from "./activity";
+import { renderImportBar } from "./import";
 import { renderChart } from "../chart-render";
 import type { DashboardView } from "../dashboard-view";
 import { resolveCollapsed } from "../../../../kit-obsidian/collapsible";
@@ -39,6 +40,8 @@ function activatable(el: HTMLElement, label: string, onActivate: () => void): vo
 export function renderOverview(el: HTMLElement, cache: HealthCache, view: DashboardView): void {
   const favorites = view.host.getFavorites();
   const vm = buildOverviewVM(cache, favorites, SPARK_DIMS);
+
+  renderImportBar(el, cache, () => { void view.importNew(); });
 
   // Ohne ActivitySummary im Export entfällt die Karte ganz (keine Nullen, kein leerer Kasten).
   const activity = buildActivityVM(cache);

@@ -1,8 +1,14 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/core/types.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { Policy } from "./aggregation-policy";
 export type { Policy };
 
-export interface SumBucket { sum: number; count: number; }
+export interface SumBucket {
+  sum: number;
+  count: number;
+  /** Only on a day on which several devices recorded the same time: the sum of all entries, which is what the plugin showed and wrote into daily notes before
+   *  cache version 6. A value in a note that equals it came from that calculation. */
+  raw?: number;
+}
 export interface MeasureBucket { min: number; max: number; avg: number; count: number; }
 export interface DurationBucket { minutes: number; count: number; }
 export type DayBucket = SumBucket | MeasureBucket | DurationBucket;
@@ -40,6 +46,9 @@ export interface HealthCache {
    * 3 → Workouts tragen Distanz und aktive Energie aus ihren WorkoutStatistics.
    * 4 → Stehstunden zählen die Stood-Records statt der Dauer jedes Stunden-Records.
    * 5 → `activity`: Ringe und Tagesziele aus den ActivitySummary-Elementen.
+   * 6 → Tagessummen für alles, was Apple als Summe führt (vorher zeigten Nährwerte, Insulin und andere
+   *     den Durchschnitt je Eintrag); Schritte, Strecken und Energie mehrerer Geräte zählen je Zeit einmal;
+   *     Prozentwerte stehen als 97 statt 0,97.
    *
    * Die Anhebung ist die eigentliche Migration: Ein alter Cache lässt sich nicht
    * umrechnen, weil die fehlende Information beim Import weggeworfen wurde — bei
@@ -48,7 +57,7 @@ export interface HealthCache {
    * ein stillschweigend weiterverwendeter Alt-Cache zeigte sonst dauerhaft leere
    * Kennzahlen, die wie „keine Distanz aufgezeichnet" aussehen.
    */
-  version: 5;
+  version: 6;
   sourceFile: string;
   importedAt: string;
   recordCount: number;

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { defineStrings, getLang, setLang, pickLang, t } from "../../kit/i18n";
 export { setLang, getLang, pickLang, t };
 
@@ -10,6 +10,7 @@ export function exportFormatLabel(id: "md" | "csv"): string {
 export const HEALTH_VITALS_STRINGS_EN: Record<string, string> = {
   // commands / chrome
   "cmd.openDashboard": "Open dashboard",
+  "cmd.import": "Import new export",
   "view.title": "Dashboard",
   "ribbon.tooltip": "Health Vitals dashboard",
   "tab.overview": "Overview",
@@ -104,6 +105,7 @@ export const HEALTH_VITALS_STRINGS_EN: Record<string, string> = {
   // detail
   "detail.pickMetric": "Pick a metric in the overview.",
   "detail.noData": "No data in this range.",
+  "detail.devices": "Several devices recorded this at the same time. Per quarter of an hour, one of them counts. The Health app may show a slightly different number, because the export does not say which device it prefers.",
   // import
   "import.running.title": "Import running",
   "import.phase.unzipping": "Unpacking export…",
@@ -118,6 +120,14 @@ export const HEALTH_VITALS_STRINGS_EN: Record<string, string> = {
   "import.idle.title": "No data yet",
   "import.idle.body": "Export your data in the Health app (Profile → Export All Health Data) and pick the resulting file here.",
   "import.choose": "Choose export",
+  "import.new": "Import new export",
+  "import.age": "Imported on {0}, data up to {1}",
+  "import.ageOnly": "Imported on {0}",
+  "import.back": "Back to the dashboard",
+  "import.oldKept": "The data of your last import is still there.",
+  "import.outdated.title": "Please import your export again",
+  "import.outdated.why": "This version calculates some values differently, and the old result cannot be converted. Nutrients, insulin and other intake now show the total of the day instead of the average per entry. Steps, distances and energy that several devices recorded at the same time count once. Percentages such as blood oxygen are no longer 100 times too small.",
+  "import.outdated.notes": "What the plugin has already written stays as it is: health_steps and health_active_kcal in your daily notes, and tables you saved. If you wear a watch and carry your phone, those two values may be too high there.",
   // workouts
   "workouts.emptyExport": "No workouts in the export.",
   "workouts.perMonth": "Workouts per month",
@@ -125,7 +135,11 @@ export const HEALTH_VITALS_STRINGS_EN: Record<string, string> = {
   "workouts.total": "{0} · {1} workouts · {2} · {3}",
   "workouts.noValue": "—",
   // errors
-  "error.exportNotFound": "Export.xml not found in the zip",
+  "error.exportNotFound": "There is no Apple Health export in this zip.",
+  "error.notHealthExport": "This file is not an Apple Health export.",
+  "error.exportCutOff": "The export is incomplete: its end is missing. Copy the file from your iPhone again or create a new export.",
+  "error.exportEmpty": "This export contains no health data.",
+  "error.zipDamaged": "The zip file is damaged or incomplete. Copy it from your iPhone again.",
   // metrics (key = full HK identifier)
   "metric.HKQuantityTypeIdentifierStepCount": "Steps",
   "metric.HKQuantityTypeIdentifierDistanceWalkingRunning": "Walking Distance",
@@ -181,6 +195,7 @@ export const HEALTH_VITALS_STRINGS_EN: Record<string, string> = {
 
 export const HEALTH_VITALS_STRINGS_DE: Record<string, string> = {
   "cmd.openDashboard": "Dashboard öffnen",
+  "cmd.import": "Neuen Export einlesen",
   "view.title": "Dashboard",
   "ribbon.tooltip": "Health Vitals Dashboard",
   "tab.overview": "Übersicht",
@@ -268,6 +283,7 @@ export const HEALTH_VITALS_STRINGS_DE: Record<string, string> = {
   "log.favSaveFailed": "Health Vitals: Favorit speichern fehlgeschlagen",
   "detail.pickMetric": "Wähle in der Übersicht eine Metrik aus.",
   "detail.noData": "Keine Daten in diesem Zeitraum.",
+  "detail.devices": "Mehrere Geräte haben das gleichzeitig aufgezeichnet. Je Viertelstunde zählt eines davon. Die Health-App kann leicht davon abweichen, weil im Export nicht steht, welches Gerät sie bevorzugt.",
   "import.running.title": "Import läuft",
   "import.phase.unzipping": "Export wird entpackt …",
   "import.phase.parsing": "Daten werden gelesen …",
@@ -281,12 +297,24 @@ export const HEALTH_VITALS_STRINGS_DE: Record<string, string> = {
   "import.idle.title": "Noch keine Daten",
   "import.idle.body": "Exportiere deine Daten in der Health-App (Profil → Alle Gesundheitsdaten exportieren) und wähle hier die entstandene Datei aus.",
   "import.choose": "Export auswählen",
+  "import.new": "Neuen Export einlesen",
+  "import.age": "Eingelesen am {0}, Daten bis {1}",
+  "import.ageOnly": "Eingelesen am {0}",
+  "import.back": "Zurück zum Dashboard",
+  "import.oldKept": "Die Daten deines letzten Imports sind noch da.",
+  "import.outdated.title": "Bitte lies deinen Export neu ein",
+  "import.outdated.why": "Diese Version rechnet einige Werte anders, und das alte Ergebnis lässt sich nicht umrechnen. Nährwerte, Insulin und andere Einnahmen zeigen jetzt die Tagessumme statt des Durchschnitts je Eintrag. Schritte, Strecken und Energie, die mehrere Geräte gleichzeitig aufgezeichnet haben, zählen einmal. Prozentwerte wie die Sauerstoffsättigung sind nicht mehr um den Faktor 100 zu klein.",
+  "import.outdated.notes": "Was das Plugin schon geschrieben hat, bleibt unverändert: health_steps und health_active_kcal in deinen Daily Notes und gespeicherte Tabellen. Trägst du eine Uhr und das Telefon bei dir, können diese beiden Werte dort zu hoch sein.",
   "workouts.emptyExport": "Keine Workouts im Export.",
   "workouts.perMonth": "Workouts pro Monat",
   "workouts.recent": "Letzte Workouts",
   "workouts.total": "{0} · {1} Workouts · {2} · {3}",
   "workouts.noValue": "—",
-  "error.exportNotFound": "Export.xml nicht im Zip gefunden",
+  "error.exportNotFound": "In diesem Zip liegt kein Export aus Apple Health.",
+  "error.notHealthExport": "Diese Datei ist kein Export aus Apple Health.",
+  "error.exportCutOff": "Der Export ist unvollständig, sein Ende fehlt. Kopiere die Datei noch einmal vom iPhone oder erstelle einen neuen Export.",
+  "error.exportEmpty": "Dieser Export enthält keine Gesundheitsdaten.",
+  "error.zipDamaged": "Die Zip-Datei ist beschädigt oder unvollständig. Kopiere sie noch einmal vom iPhone.",
   "metric.HKQuantityTypeIdentifierStepCount": "Schritte",
   "metric.HKQuantityTypeIdentifierDistanceWalkingRunning": "Gehstrecke",
   "metric.HKQuantityTypeIdentifierDistanceCycling": "Radstrecke",
@@ -350,3 +378,9 @@ export function registerI18n(): void {
 export function localeTag(): string {
   return getLang() === "de" ? "de-DE" : "en-US";
 }
+
+/** Was ein Neubeginn mit Standardwerten kostet (Kit `external-settings`, `startOver`). */
+export const START_OVER = {
+  en: "Your favorites are stored in the same file and are gone after that.",
+  de: "Deine Favoriten stehen in derselben Datei und sind danach weg.",
+};

@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.171.0"
+      "ref": "0.171.2"
     },
     "code-kit": {
-      "ref": "0.148.1"
+      "ref": "0.149.2"
     }
   },
   "targets": [
@@ -71,7 +71,9 @@
         "typed-emitter",
         "diff",
         "fence-body",
-        "sha256"
+        "sha256",
+        "quiet-text",
+        "word-diff"
       ]
     },
     {
@@ -203,7 +205,8 @@
         "view-model",
         "workout-catalog",
         "workout-summary",
-        "xml-tokenizer"
+        "xml-tokenizer",
+        "day-sum"
       ],
       "rewrite": [
         [

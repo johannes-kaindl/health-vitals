@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/core/view-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/core/view-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { ActivityDay, HealthCache } from "./types";
 import { describeMetric, type Category } from "./metric-catalog";
 import { resolveRange, rollupDaily, type RangeKey, type RollupPoint, type Granularity } from "./rollup";
@@ -38,6 +38,8 @@ export interface DetailVM {
   axis: AxisVM; table: TableVM;
   /** Nur im Vergleich (zweite Metrik gewählt und im Zeitraum mit mindestens einem Wert). */
   overlay?: OverlayVM;
+  /** Several devices recorded the same time on a day in the range: the number may differ from the Health app. */
+  severalDevices?: true;
 }
 
 /** Metriken, die als zweite Serie zur Wahl stehen: alle mit Daten außer der ersten, nach Name. */
@@ -215,6 +217,7 @@ export function buildDetailVM(
       ];
   const rangeLabel = points.length ? `${points[0]?.key ?? ""} – ${points[points.length - 1]?.key ?? ""}` : "";
   const vm: DetailVM = { id: metricId, name: info.name, unit: series.unit, empty: points.length === 0, rangeLabel, chart, stats, axis, table };
+  if (Object.entries(series.daily).some(([day, b]) => day >= r.from && day <= r.to && "raw" in b)) vm.severalDevices = true;
   const second = opts.compareId && opts.compareId !== metricId ? cache.metrics[opts.compareId] : undefined;
   if (second && opts.compareId && points.length > 0) {
     // Dieselben Buckets wie die erste Serie (derselbe aufgelöste Zeitraum und dieselbe Granularität),

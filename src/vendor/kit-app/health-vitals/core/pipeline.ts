@@ -1,11 +1,15 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/core/pipeline.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/core/pipeline.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { XmlTokenizer, type Token } from "./xml-tokenizer";
 import { EventReader } from "./health-parser";
 import { Aggregator } from "./aggregator";
 import type { HealthCache } from "./types";
+import { t } from "../../../kit/i18n";
 import { createCooperativeYield } from "../../../kit/cooperative-yield";
 
 export interface AggregateMeta { sourceFile: string; importedAt: string; }
+
+/** The element that holds everything in an Apple Health export, whatever the language of the phone and the name of the file. */
+const ROOT = "HealthData";
 
 /** Signalisiert den vom Nutzer ausgelösten Abbruch — kein Fehlerfall. */
 export class ImportAbortedError extends Error {
@@ -56,7 +60,14 @@ export async function aggregateStream(
   const pacer = createCooperativeYield({ yieldToUi, everyMs: yieldEveryMs });
 
   const reader = new EventReader();
+  let root: "missing" | "open" | "closed" = "missing";
   const handle = (token: Token): void => {
+    if (root === "missing") {
+      if (token.kind !== "start" || token.name !== ROOT) throw new Error(t("error.notHealthExport"));
+      root = token.selfClosing ? "closed" : "open";
+      return;
+    }
+    if (token.kind === "end" && token.name === ROOT) { root = "closed"; return; }
     const e = reader.push(token);
     if (!e) return;
     agg.add(e);
@@ -82,5 +93,12 @@ export async function aggregateStream(
 
   if (signal?.aborted) throw new ImportAbortedError();
   tok.end();
-  return agg.finalize(meta);
+  // `as`: TypeScript does not see that `handle` changes it.
+  const seenRoot = root as "missing" | "open" | "closed";
+  if (seenRoot === "missing") throw new Error(t("error.notHealthExport"));
+  // Without the closing tag the end of the file is missing. Taken as complete, half an export would replace the data of a whole one.
+  if (seenRoot === "open") throw new Error(t("error.exportCutOff"));
+  const cache = agg.finalize(meta);
+  if (cache.recordCount === 0 && cache.workouts.length === 0 && !cache.activity) throw new Error(t("error.exportEmpty"));
+  return cache;
 }

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/obsidian/tabs/detail.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/obsidian/tabs/detail.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { Notice } from "obsidian";
 import type { HealthCache } from "../../core/types";
 import type { RangeKey } from "../../core/rollup";
@@ -66,6 +66,8 @@ export function renderDetail(
     cell.createSpan({ cls: "ah-stat-label", text: row.label });
     cell.createSpan({ cls: "ah-stat-value", text: row.value });
   }
+
+  if (vm.severalDevices) el.createEl("p", { cls: "ah-stage-note", text: t("detail.devices") });
 
   // Nur beim Schlaf selbst, nicht bei der Liegezeit: Der Stapel misst Schlafzeit,
   // der Balken darüber Liegezeit — zwei Höhen, die dasselbe zu messen scheinen und

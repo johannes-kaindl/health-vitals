@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/obsidian/import-controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/obsidian/import-controller.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { aggregateStream, ImportAbortedError } from "../core/pipeline";
 import {
   IDLE, started, progressed, phaseChanged, finished, aborted, failed, canAbort,
@@ -50,7 +50,7 @@ export class ImportController {
     const macrotask = createMacrotaskPause();
     // Nur eine direkt gewählte .zip durchläuft eine Entpack-Phase — eine .xml geht
     // sofort ins Parsen (siehe Spec: "phase ist eine von drei: unzipping (nur bei .zip)").
-    this.emit(started(file.name, file.name.endsWith(".zip") ? "unzipping" : "parsing"));
+    this.emit(started(file.name, /\.zip$/i.test(file.name) ? "unzipping" : "parsing"));
 
     // Bricht der Nutzer ab, muss die UI das sofort sehen — nicht erst, wenn der
     // Stream den nächsten Chunk erreicht.

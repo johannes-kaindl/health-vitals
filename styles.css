@@ -242,6 +242,9 @@ button.okit-hub-more.is-hidden { display: none; }
 .ah-empty { text-align: center; padding: var(--size-4-6); color: var(--text-muted); }
 
 /* --- Import-Screen ---------------------------------------------------- */
+.ah-import p { max-width: 40em; margin-inline: auto; }
+.ah-import-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--size-4-2); margin-bottom: var(--size-4-3); }
+.ah-import-age { font-size: var(--font-ui-small); color: var(--text-muted); }
 .ah-import .ah-import-file {
   font-family: var(--font-monospace);
   color: var(--text-muted);
@@ -251,10 +254,7 @@ button.okit-hub-more.is-hidden { display: none; }
   font-size: var(--font-ui-large);
   font-variant-numeric: tabular-nums;
 }
-.ah-import .ah-import-error {
-  color: var(--text-error);
-  max-width: 40em;
-}
+.ah-import .ah-import-error { color: var(--text-error); }
 
 /* --- Chart-Achsen (Slice 3c) --- */
 .ah-chart-frame {

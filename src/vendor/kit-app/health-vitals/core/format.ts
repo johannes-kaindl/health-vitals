@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/core/format.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/core/format.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { localeTag } from "../strings";
 import { t } from "../../../kit/i18n";
 import type { Granularity } from "./rollup";
@@ -6,7 +6,10 @@ import type { Policy } from "./types";
 
 export function formatValue(n: number, unit: string): string {
   const rounded = Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 10) / 10;
-  const num = rounded.toLocaleString(localeTag());
+  // A vitamin in milligrams or grams is not nothing: two digits instead of a rounded 0.
+  const num = rounded === 0 && n !== 0
+    ? n.toLocaleString(localeTag(), { maximumSignificantDigits: 2 })
+    : rounded.toLocaleString(localeTag());
   return unit ? `${num} ${unit}` : num;
 }
 

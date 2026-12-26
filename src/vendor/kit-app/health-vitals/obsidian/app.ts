@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { Notice, normalizePath, type Plugin } from "obsidian";
 import { readTextOrPrev, replaceTextSafely } from "../../../kit-obsidian/replace-file-safely";
 import type { HealthCache } from "../core/types";
@@ -22,7 +22,7 @@ import { errorMessage } from "../../../kit/error-message";
 
 const CACHE_FILE = "health-cache.json";
 /** Muss mit `HealthCache["version"]` übereinstimmen — ältere Caches werden verworfen. */
-const CACHE_VERSION = 5;
+const CACHE_VERSION = 6;
 
 interface PluginData {
   favorites: string[];
@@ -76,6 +76,11 @@ export class HealthVitalsApp implements DashboardHost {
       id: "open-dashboard",
       name: t("cmd.openDashboard"),
       callback: () => { void this.activateView(); },
+    });
+    plugin.addCommand({
+      id: "import-export",
+      name: t("cmd.import"),
+      callback: () => { void this.importCommand(); },
     });
     plugin.addCommand({
       id: "write-daily-values",
@@ -197,7 +202,7 @@ export class HealthVitalsApp implements DashboardHost {
       const cache = JSON.parse(raw) as HealthCache;
       // Ein Cache aus einer älteren Version kann Felder vermissen oder mit anderer
       // Semantik befüllt sein (bisherige Sprünge: Version 1→2 Schlafphasen-Fix,
-      // 2→3 Workout-Kennzahlen, 3→4 Stehstunden zählen Stood-Records statt Dauer, 4→5 Aktivitätsringe aus ActivitySummary).
+      // 2→3 Workout-Kennzahlen, 3→4 Stehstunden zählen Stood-Records statt Dauer, 4→5 Aktivitätsringe aus ActivitySummary, 5→6 Tagessummen, Geräte und Prozente).
       // Umrechnen geht generell nicht: Was fehlt, lässt sich nicht rekonstruieren. Also
       // verwerfen und neu einlesen lassen — stillschweigend weiterzuverwenden hieße, den
       // Fehler zu konservieren.
@@ -236,7 +241,12 @@ export class HealthVitalsApp implements DashboardHost {
     return pickFile(activeDocument, ".zip,.xml");
   }
 
-  private async activateView(): Promise<void> {
-    await openMainView(this.app.workspace, VIEW_TYPE_DASHBOARD);
+  private async activateView(): Promise<DashboardView | null> {
+    const leaf = await openMainView(this.app.workspace, VIEW_TYPE_DASHBOARD);
+    return leaf?.view instanceof DashboardView ? leaf.view : null;
+  }
+
+  private async importCommand(): Promise<void> {
+    await (await this.activateView())?.importNew();
   }
 }

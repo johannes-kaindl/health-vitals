@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/core/health-parser.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/core/health-parser.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { StartTag, Token } from "./xml-tokenizer";
 import { toKcal, toKm, toMinutes } from "./units";
 
@@ -6,6 +6,8 @@ export interface RecordEvent {
   kind: "record";
   type: string;
   unit: string;
+  /** `sourceName`: the device or app that wrote the entry. */
+  source: string;
   startDate: string;
   endDate: string;
   value: number | null;
@@ -55,6 +57,7 @@ export function eventFromTag(tag: StartTag): RecordEvent | null {
       kind: "record",
       type: a.type,
       unit: a.unit ?? "",
+      source: a.sourceName ?? "",
       startDate: a.startDate,
       endDate: a.endDate ?? a.startDate,
       value,
@@ -71,6 +74,8 @@ const WORKOUT_TAG = "Workout";
 /** Kennzahl-Kind eines Workouts, z. B. Distanz oder aktive Energie. */
 const STATS_TAG = "WorkoutStatistics";
 const SUMMARY_TAG = "ActivitySummary";
+/** A meal or a blood pressure reading. Its child records stand a second time at the top level of the export; read here too, every meal would count twice. */
+const CORRELATION_TAG = "Correlation";
 const ENERGY_TYPE = "HKQuantityTypeIdentifierActiveEnergyBurned";
 
 /**
@@ -84,14 +89,19 @@ const ENERGY_TYPE = "HKQuantityTypeIdentifierActiveEnergyBurned";
  */
 export class EventReader {
   private open: WorkoutEvent | null = null;
+  private inCorrelation = false;
 
   push(tok: Token): HealthEvent | null {
     if (tok.kind === "end") {
+      if (tok.name === CORRELATION_TAG) this.inCorrelation = false;
       if (tok.name !== WORKOUT_TAG) return null;
       const done = this.open;
       this.open = null;
       return done;
     }
+
+    if (tok.name === CORRELATION_TAG) { this.inCorrelation = !tok.selfClosing; return null; }
+    if (this.inCorrelation) return null;
 
     if (tok.name === WORKOUT_TAG) {
       const w = workoutFromTag(tok);

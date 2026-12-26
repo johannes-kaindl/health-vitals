@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/health-vitals/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Die eigenen Regeln der App. Reines Literal: das Plugin erzeugt `styles.css` daraus (zusammen mit `HUB_CSS` und `COLLAPSIBLE_CSS`). Nur Theme-Variablen, Präfix `ah-`; keine Backticks in Kommentaren.
 import { DROPDOWN_MEASURE_CSS } from "../../kit-obsidian/dropdown-measure";
 export const HEALTH_VITALS_CSS = DROPDOWN_MEASURE_CSS + `
@@ -109,6 +109,9 @@ export const HEALTH_VITALS_CSS = DROPDOWN_MEASURE_CSS + `
 .ah-empty { text-align: center; padding: var(--size-4-6); color: var(--text-muted); }
 
 /* --- Import-Screen ---------------------------------------------------- */
+.ah-import p { max-width: 40em; margin-inline: auto; }
+.ah-import-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--size-4-2); margin-bottom: var(--size-4-3); }
+.ah-import-age { font-size: var(--font-ui-small); color: var(--text-muted); }
 .ah-import .ah-import-file {
   font-family: var(--font-monospace);
   color: var(--text-muted);
@@ -118,10 +121,7 @@ export const HEALTH_VITALS_CSS = DROPDOWN_MEASURE_CSS + `
   font-size: var(--font-ui-large);
   font-variant-numeric: tabular-nums;
 }
-.ah-import .ah-import-error {
-  color: var(--text-error);
-  max-width: 40em;
-}
+.ah-import .ah-import-error { color: var(--text-error); }
 
 /* --- Chart-Achsen (Slice 3c) --- */
 .ah-chart-frame {
