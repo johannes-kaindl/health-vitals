@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.15.0] — 2026-12-26
+
 ### Added
 
 - A new export can be imported at any time, with **Import new export** above the overview or the command of the same name. The data on screen stays until the new import is complete. The line next to the button says when you imported the export and how far its data goes.
