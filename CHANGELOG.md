@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.15.1] — 2027-01-01
+
 ### Fixed
 
 - The overview tile and `health-vitals:metrics` show the latest reading with its date for body values (weight, height, body fat, BMI, body temperature). Until now they showed the average of all years.
