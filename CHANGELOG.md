@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- The overview tile and `health-vitals:metrics` show the latest reading with its date for body values (weight, height, body fat, BMI, body temperature). Until now they showed the average of all years.
+- A daily note that is being edited in a Canvas card or in the page preview is written through that editor. Until now the card or preview could save its old text over the new values.
+- If the disk stops answering while a note is saved, you get “not saved” after at most half a minute instead of waiting without end.
+- Settings that arrive from another device, or a briefly locked settings file, no longer cost you an input without a word.
+- A change to a property is no longer reported as done when you enter that property in *File properties* before it shows the new value; in that case the old value came back.
+
 ## [0.15.0] — 2026-12-26
 
 ### Added
