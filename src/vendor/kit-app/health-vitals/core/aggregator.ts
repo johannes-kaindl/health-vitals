@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/core/aggregator.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.178.0, src/apps/health-vitals/core/aggregator.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { round2 } from "../../../kit/num";
 import { ruleFor, type Rule } from "./aggregation-policy";
 import { localDay, durationMinutes } from "./apple-date";

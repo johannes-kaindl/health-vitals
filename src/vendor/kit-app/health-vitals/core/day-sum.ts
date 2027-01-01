@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/core/day-sum.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.178.0, src/apps/health-vitals/core/day-sum.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The total of one day. What was eaten, drunk or taken is the plain sum of its entries. Steps, distance and energy are recorded by several devices at once: the export holds every entry of every source, and adding them all counts a walk with
 // phone and watch twice. The Health app picks one source per moment, by an order the export does not contain.
 //

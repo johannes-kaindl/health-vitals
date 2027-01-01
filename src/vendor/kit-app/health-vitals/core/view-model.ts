@@ -1,16 +1,16 @@
-// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/core/view-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.178.0, src/apps/health-vitals/core/view-model.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import type { ActivityDay, HealthCache } from "./types";
 import { describeMetric, type Category } from "./metric-catalog";
 import { resolveRange, rollupDaily, type RangeKey, type RollupPoint, type Granularity } from "./rollup";
 import { buildChartGeometry, buildOverlayGeometry, buildStackGeometry, type ChartDims, type ChartGeometry, type OverlayGeometry, type StackGeometry } from "./chart-geometry";
 import { rollupSleepStages, STAGE_ORDER, type StageKey } from "./sleep-stages";
-import { computeStats, headlineValue } from "./series-stats";
+import { computeStats, headlineValue, showsLatest } from "./series-stats";
 import { formatByPolicy, formatAxisTick, formatTickLabel, formatDuration, formatValue } from "./format";
 import type { Policy } from "./types";
 import { t } from "../../../kit/i18n";
 import { localeTag } from "../strings";
 
-export interface TileVM { id: string; name: string; category: Category; valueText: string; spark: ChartGeometry; }
+export interface TileVM { id: string; name: string; category: Category; valueText: string; dateText?: string; spark: ChartGeometry; }
 export interface OverviewVM {
   favorites: TileVM[];
   sections: Array<{ category: Category; categoryLabel: string; tiles: TileVM[] }>;
@@ -141,8 +141,10 @@ function computeTile(cache: HealthCache, id: string, sparkDims: ChartDims): Tile
   const r = resolveRange("all", range);
   const points = rollupDaily(series.daily, series.policy, r);
   const stats = computeStats(series.daily, series.policy, r);
-  const headline = headlineValue(stats) ?? 0;
+  const headline = headlineValue(stats, info.category) ?? 0;
+  const day = showsLatest(series.policy, info.category) ? stats.lastDay : undefined;
   return {
+    ...(day === undefined ? {} : { dateText: new Date(`${day}T00:00:00Z`).toLocaleDateString(localeTag(), { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" }) }),
     id, name: info.name, category: info.category,
     valueText: formatByPolicy(headline, series.unit, series.policy),
     spark: buildChartGeometry(points, info.chartKind, sparkDims),

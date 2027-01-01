@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.178.0, src/apps/health-vitals/obsidian/cli.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // The plugin's actions at the Obsidian CLI (`health-vitals:<name>`), under the contract of the kit (`cli-actions`).
 // Each action translates parameters into the call the surface makes and the result into an answer; the work itself is in
 // `core/` and `daily-note.ts`. The answers are English, carry numbers instead of formatted text and do not go through the
@@ -7,7 +7,7 @@ import type { App } from "obsidian";
 import { describeMetric, type Category } from "../core/metric-catalog";
 import { resolveMetricId } from "../core/block-spec";
 import { resolveRange, type RangeKey } from "../core/rollup";
-import { computeStats, headlineValue, type SeriesStats } from "../core/series-stats";
+import { computeStats, headlineValue, showsLatest, type SeriesStats } from "../core/series-stats";
 import { rollupSleepStages, STAGE_ORDER } from "../core/sleep-stages";
 import type { HealthCache, Policy } from "../core/types";
 import { allRingsClosed, buildDetailVM, buildOverviewVM, CATEGORY_ORDER } from "../core/view-model";
@@ -112,8 +112,8 @@ async function listMetrics(host: CliHost, call: CliCall): Promise<CliOutcome> {
       favorite: favorites.includes(tile.id),
       policy: series.policy,
       unit: unitOf(series.policy, series.unit),
-      headline: series.policy === "measure" ? "average of the readings" : "average per day with data",
-      value: round3(stats ? headlineValue(stats) : undefined),
+      headline: showsLatest(series.policy, tile.category) ? `latest day with readings, ${stats?.lastDay ?? "none"}` : series.policy === "measure" ? "average of the readings" : "average per day with data",
+      value: round3(stats ? headlineValue(stats, tile.category) : undefined),
     };
   });
   const filter = [onlyFavorites ? "favorites" : "", category ?? ""].filter((s) => s !== "").join(", ");

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.2, src/obsidian/edit-note.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.178.0, src/obsidian/edit-note.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 // Eine Notiz ändern wie mit `vault.process`, aber so, dass die Änderung auch dann bleibt, wenn die Notiz offen ist. `vault.process`, `processFrontMatter`, `vault.append` und `vault.modify` schreiben nur die
 // Datei: Steht im offenen Editor Ungesichertes, legt Obsidian beim nächsten Sichern den alten Text darüber, und wer schon Erfolg gemeldet hat, hat etwas Falsches gemeldet.
 //
@@ -14,8 +14,9 @@
 //   Aufrufer ein.
 // - Weiter Getipptes daneben stört nicht: Geprüft werden die geänderten Zeilen. Hat jemand genau diese inzwischen überschrieben, gilt die Änderung als nicht bestätigt.
 import { TFile, type App } from "obsidian";
+import type { BlockConfirm } from "../kit/block-writer";
 import { editConfirmed, swapConfirmed } from "../kit/edit-confirmed";
-import { NoteAlteredError, NoteNotUtf8Error, type EditFailure } from "../kit/note-edit";
+import { NoteAlteredError, NoteFieldRevertError, NoteNotUtf8Error, type EditFailure } from "../kit/note-edit";
 import { errorMessage } from "../kit/error-message";
 import { getLang } from "../kit/i18n";
 import { noteName } from "../kit/rel-path";
@@ -34,13 +35,17 @@ export class NoteNotSavedError extends Error {
   constructor(readonly path: string, cause?: unknown) {
     const name = noteName(path), why = cause === undefined ? "" : errorMessage(cause);
     const de = getLang() === "de";
-    // Der Satz von `NoteAlteredError` steht für sich: „nicht gesichert“ davor lüde ein, den Befehl zu wiederholen, obwohl die Notiz schon geändert ist.
-    super(cause instanceof NoteAlteredError ? why : why !== ""
+    // Die Sätze von `NoteAlteredError` und `NoteFieldRevertError` stehen für sich: „nicht gesichert“ davor lüde ein, den Befehl zu wiederholen, obwohl die Notiz schon geändert ist.
+    super(cause instanceof NoteAlteredError || cause instanceof NoteFieldRevertError ? why : why !== ""
       ? de ? `Die Änderung an „${name}“ ist nicht gesichert: ${why}` : `The change to “${name}” was not saved: ${why}`
       : de ? `Die Änderung an „${name}“ ist nicht gesichert. Sieh in der Notiz nach und versuch es noch einmal.` : `The change to “${name}” was not saved. Check the note and try again.`, { cause });
     this.name = "NoteNotSavedError";
   }
 }
+
+/** Für `writeBlockBody` und `replaceLines` (`../pure/block-writer`), wenn der Aufrufer danach einen Erfolg meldet: Sie kehren erst zurück, wenn die Änderung in der Datei steht, und werfen sonst
+ *  `NoteNotSavedError`. */
+export const CONFIRMED: BlockConfirm = { edit: editConfirmed, unsaved: (path) => new NoteNotSavedError(path) };
 
 /** Die Notiz gibt es nicht, oder sie lässt sich nicht lesen; nichts geschrieben. */
 export class NoteUnreadableError extends Error {

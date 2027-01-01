@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/obsidian/tabs/overview.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.178.0, src/apps/health-vitals/obsidian/tabs/overview.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 import { setIcon } from "obsidian";
 import type { HealthCache } from "../../core/types";
 import { buildActivityVM, buildOverviewVM, type TileVM } from "../../core/view-model";
@@ -115,6 +115,7 @@ function renderTile(grid: HTMLElement, tile: TileVM, view: DashboardView, isFav:
   });
 
   el.createDiv({ cls: "ah-tile-value", text: tile.valueText });
+  if (tile.dateText !== undefined) el.createDiv({ cls: "ah-tile-date", text: tile.dateText });
   const chartBox = el.createDiv({ cls: "ah-tile-spark" });
   renderChart(chartBox, tile.spark);
 }

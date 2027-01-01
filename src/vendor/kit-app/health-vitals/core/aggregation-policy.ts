@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.2, src/apps/health-vitals/core/aggregation-policy.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.178.0, src/apps/health-vitals/core/aggregation-policy.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 export type Policy = "sum" | "measure" | "duration";
 /** How the entries of a day become its value. `deviceSum` is a sum as well (the cache says `sum`), but what several devices recorded at the same time counts once. */
 export type Rule = Policy | "deviceSum";
